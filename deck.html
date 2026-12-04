@@ -30,20 +30,20 @@ body[data-g="6"]{background:radial-gradient(ellipse at 20% 0,#3a1f2a,transparent
 header{position:sticky;top:0;z-index:20}
 .modesw{display:flex;gap:2px;padding:3px;border:1px solid rgba(185,237,194,.3);border-radius:99px;background:#04120b;font-size:12px}
 .modesw a{padding:6px 12px;border-radius:99px;color:#a3b7a6;text-decoration:none;white-space:nowrap;transition:background .3s}.modesw a.on{background:var(--lemon);color:#231b00;font-weight:800}
-.stw .ico{background:#0b1012;border-color:rgba(255,255,255,.18);color:#8e9a95}
-.stw[data-done] .ico{background:color-mix(in srgb,var(--c) 22%,#0b1012);border-color:var(--c);color:var(--c)}
-.stw[data-cur] .ico{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 45%,#fff));border-color:#fff;color:#081012;transform:scale(1.22) rotate(-6deg);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 28%,transparent),0 0 36px var(--c)}
-.stw .ping{display:none}.stw[data-cur] .ping{display:block;background:var(--c)}
-.stw[data-cur] b{color:#fff}.stw .cnt{background:var(--c);color:#081012}
-.stw .menu{opacity:0;pointer-events:none;transform:translateY(-6px);transition:all .25s}
-.stw:hover .menu,.stw:focus-within .menu{opacity:1;pointer-events:auto;transform:none}
-.shimmer{background:linear-gradient(90deg,transparent,#ffffff8c,transparent);animation:sh 2.4s infinite}
-@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-#train{transition:left .8s cubic-bezier(.6,0,.3,1);filter:drop-shadow(0 0 10px #ffd84a)}
-#train .bob{animation:bob .7s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-2px)}}
-#ind{transition:left .45s cubic-bezier(.5,0,.2,1),width .45s}
-.subb[aria-current]{color:#081012}
-@media(max-width:640px){.stw b{font-size:10px}.stw .ico{width:34px!important;height:34px!important}.stw .menu{display:none}}
+.mn .ico{background:#0b1012;border-color:rgba(255,255,255,.18);color:#8e9a95}
+.mn[data-done] .ico{background:color-mix(in srgb,var(--c) 22%,#0b1012);border-color:var(--c);color:var(--c)}
+.mn[data-cur] .ico{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 45%,#fff));border-color:#fff;color:#081012;transform:scale(1.15);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent),0 0 28px var(--c)}
+.mn b{color:rgba(255,255,255,.55)}.mn[data-cur] b{color:#fff}.mn:hover .ico{transform:translateY(-3px)}
+.sb{opacity:0;pointer-events:none}.sb.open{opacity:1;pointer-events:auto}
+.sb i{background:#0b1012;border-color:var(--c)}.sb span{color:rgba(255,255,255,.5)}
+.sb.past i{background:var(--c)}.sb[aria-current] i{background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 45%,transparent),0 0 18px var(--c);transform:scale(1.25)}.sb[aria-current] span{color:#fff;font-weight:900}
+.sb:hover span{color:#fff}
+#train .bob{animation:bob .6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-1.5px)}}
+#train .flow{stroke-dasharray:3 3;animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-12}}
+.board-dot{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd84a;animation:board 1.6s ease-in infinite}
+@keyframes board{0%{transform:translate(0,26px);opacity:0}30%{opacity:1}100%{transform:translate(0,0);opacity:0}}
+#cap{transition:opacity .4s}
+@media(max-width:700px){.mn:not([data-cur]) b{display:none}.sb:not([aria-current]) span{display:none}}
 main{position:relative;z-index:1;max-width:1280px;margin:auto;padding:18px max(3vw,14px) 18px;min-height:calc(100vh - 140px)}
 .page{animation:wipe .55s cubic-bezier(.2,.7,.2,1)}
 @keyframes wipe{from{opacity:0;clip-path:inset(0 0 0 30%);transform:translateX(24px)}to{opacity:1;clip-path:inset(0);transform:none}}
@@ -189,11 +189,10 @@ tr[data-row]{cursor:pointer}tr[data-row]:hover td{background:#ffffff0c}
   <span class="relative flex h-3 w-3"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span><span class="relative inline-flex h-3 w-3 rounded-full bg-emerald-400"></span></span>
   <b class="bg-gradient-to-r from-emerald-300 via-sky-300 to-yellow-200 bg-clip-text text-[16px] font-black tracking-wide text-transparent">ISBM 人脈商機路線圖</b>
   <span class="hidden md:inline rounded-full bg-white/5 px-2.5 py-0.5 text-[11px] font-bold tracking-[.18em] text-emerald-300 ring-1 ring-white/10" style="font-family:'Barlow Condensed'">FROM CONNECTION TO CO-CREATION</span>
-  <div id="pgc" class="ml-auto flex items-center gap-2"></div>
+  <span id="cap" class="ml-auto hidden lg:inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-[12px] font-bold text-white/80 ring-1 ring-white/10"></span><div id="pgc" class="flex items-center gap-2"></div>
   <div class="modesw" role="navigation" aria-label="切換"><a href="index.html">媒合網站</a><a href="deck.html" class="on">簡報</a><a href="lingya.html">陌開研究</a></div>
  </div>
- <div id="route" class="relative mx-[max(3vw,14px)] mt-3 h-[74px]"></div>
- <div class="flex justify-center px-3 pb-2.5"><div id="subs" class="relative inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl bg-white/5 p-1 ring-1 ring-white/10 shadow-[0_8px_30px_rgba(0,0,0,.35)]"></div></div>
+ <div id="route" class="relative mx-[max(3vw,14px)] mt-2 mb-1 h-[86px]"></div>
 </header>
 <main id="main"></main>
 <div class="scrim" id="scrim"><div class="modal glass" role="dialog" aria-modal="true"><button class="x" id="mx" aria-label="關閉">×</button><div id="mc"></div><div class="mnav"><button class="nb" id="mp">‹ 上一張</button><button class="nb" id="mn">下一張 ›</button></div></div></div>
@@ -570,25 +569,43 @@ function drawAx(k){const s=$("#axs");if(!s)return;let h="";
 const route=$("#route");
 const SC=["#34d399","#38bdf8","#2dd4bf","#facc15","#fb7185","#a78bfa"];
 const ICON=['<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>','<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>','<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.2 11 16.8 6.2M7.2 13l9.6 4.8"/>','<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/>','<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>','<path d="M5 19c1-4 3-7 7-11 3-3 6-4 7-4 0 1-1 4-4 7-4 4-7 6-11 7z"/><path d="M9 15l-3 3M14 6l4 4"/>'];
-route.innerHTML=`<div id="trk" class="absolute left-[8%] right-[8%] top-[20px] h-2 overflow-hidden rounded-full bg-white/10"><div id="fill" class="relative h-full w-0 overflow-hidden rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 via-yellow-300 via-rose-400 to-violet-400 transition-all duration-700 ease-out"><span class="shimmer absolute inset-0"></span></div></div>
-<div class="relative flex justify-between">${G.map((n,i)=>{const sub=P.filter(x=>x.g===i+1);return `<div class="stw group relative flex w-[16%] flex-col items-center" style="--c:${SC[i]}">
- <button class="st flex flex-col items-center gap-1.5 border-0 bg-transparent p-0" data-g="${i+1}" aria-label="${n}">
-  <span class="ico relative grid h-11 w-11 place-items-center rounded-2xl border-2 transition-all duration-500 group-hover:-translate-y-1"><span class="ping absolute inset-0 animate-ping rounded-2xl opacity-40"></span><svg viewBox="0 0 24 24" class="relative h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[i]}</svg>${sub.length>1?`<span class="cnt absolute -right-2 -top-2 grid h-5 min-w-[20px] place-items-center rounded-full px-1 text-[10px] font-black">${sub.length}</span>`:""}</span>
-  <b class="whitespace-nowrap text-[12px] font-bold text-white/60 transition-colors">${n}</b></button>
- ${sub.length>1?`<div class="menu absolute top-[70px] z-30 w-44 rounded-2xl bg-[#0b1214]/95 p-1.5 shadow-2xl ring-1 ring-white/15 backdrop-blur">${sub.map((x,j)=>`<button data-go="${x.id}" class="flex w-full items-center gap-2 rounded-xl border-0 bg-transparent px-2.5 py-1.5 text-left text-[13px] text-white/80 hover:bg-white/10 hover:text-white"><span class="grid h-5 w-5 place-items-center rounded-md text-[11px] font-black text-[#081012]" style="background:var(--c);font-family:'Barlow Condensed'">${j+1}</span>${x.s}</button>`).join("")}</div>`:""}
-</div>`}).join("")}</div>
-<svg id="train" class="pointer-events-none absolute top-[6px] z-10 h-[24px] w-[54px]" viewBox="0 0 54 24" aria-hidden="true"><g class="bob"><rect x="2" y="3" width="44" height="16" rx="8" fill="#ffd84a"/><rect x="7" y="6" width="8" height="6" rx="2" fill="#1b1b1b"/><rect x="18" y="6" width="8" height="6" rx="2" fill="#1b1b1b"/><rect x="29" y="6" width="8" height="6" rx="2" fill="#1b1b1b"/><circle cx="42" cy="10" r="2" fill="#fff"/><circle cx="12" cy="21" r="2.5" fill="#1b1b1b"/><circle cx="36" cy="21" r="2.5" fill="#1b1b1b"/></g></svg>`;
+const AXC=["#60a5fa","#facc15","#fb7185","#c084fc"],AXT=["產","品","運","學"];
+const CAP=["列車出發：ISBM 號","載著商會的老問題上路",`${P_.length} 位乘客，車廂裡牽起 ${NORMAL} 條線`,"乘客依客戶分成 6 個團","九萬家商家正在上車","前方分出 4 條新路線"];
+route.innerHTML=`<div class="absolute inset-x-0 top-[33px] h-[6px] rounded-full bg-white/10"></div>
+<div id="fill" class="absolute left-0 top-[33px] h-[6px] w-0 overflow-hidden rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 via-yellow-300 via-rose-400 to-violet-400 transition-all duration-700 ease-out"><span class="shimmer absolute inset-0"></span></div>
+${G.map((n,i)=>`<button class="mn absolute top-[17px] z-10 flex -translate-x-1/2 flex-col items-center gap-1 border-0 bg-transparent p-0 transition-all duration-700 ease-out" data-g="${i+1}" style="--c:${SC[i]}" aria-label="${n}"><span class="ico grid h-[38px] w-[38px] place-items-center rounded-xl border-2 transition-all duration-500"><svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[i]}</svg></span><b class="whitespace-nowrap text-[12px] font-bold transition-colors">${n}</b></button>`).join("")}
+${P.map(x=>{const k=P.filter(y=>y.g===x.g).indexOf(x);return `<button class="sb absolute top-[29px] z-10 flex -translate-x-1/2 flex-col items-center gap-1.5 border-0 bg-transparent p-0 transition-all duration-700 ease-out" data-go="${x.id}" data-sg="${x.g}" style="--c:${x.g===6?AXC[k]:SC[x.g-1]}"><i class="block h-[14px] w-[14px] rounded-full border-2 transition-all duration-500"></i><span class="whitespace-nowrap text-[11px] transition-colors">${x.s}</span></button>`}).join("")}
+<div id="train" class="pointer-events-none absolute top-[6px] z-20 transition-all duration-700 ease-out"></div>`;
 function go(i,push){cur=Math.max(0,Math.min(P.length-1,i));const p=P[cur];document.body.dataset.g=p.g;
  $("#main").innerHTML=`<article class="page"><div class="kick">${p.k}</div><h1>${p.t}</h1><p class="lead">${p.l}</p>${p.r()}<div class="foot"><button class="nb" id="pv" ${cur?"":"disabled"}>‹ 上一頁</button><span class="note" style="align-self:center">← → 鍵換頁</span><button class="nb" id="nx" ${cur<P.length-1?"":"disabled"}>下一頁 ›</button></div></article>`;
- const sib=P.filter(x=>x.g===p.g),C=SC[p.g-1];$("#subs").style.setProperty("--c",C);
- $("#subs").innerHTML=`<span id="ind" class="absolute top-1 bottom-1 rounded-xl shadow-lg" style="background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff))"></span>`+sib.map((x,j)=>`<button data-go="${x.id}" class="subb relative z-10 flex items-center gap-1.5 whitespace-nowrap rounded-xl border-0 bg-transparent px-3 py-1.5 text-[13px] font-bold text-white/70 transition-colors hover:text-white" ${x===p?"aria-current":""}><span class="text-[16px] font-extrabold" style="font-family:'Barlow Condensed'">${sib.length>1?j+1:"●"}</span>${x.s}</button>`).join("");
- document.querySelectorAll(".stw").forEach((w,i)=>{w.toggleAttribute("data-cur",i+1===p.g);w.toggleAttribute("data-done",i+1<p.g)});
+ document.querySelectorAll(".mn").forEach((w,i)=>{w.toggleAttribute("data-cur",i+1===p.g);w.toggleAttribute("data-done",i+1<p.g)});
  document.querySelectorAll(".st").forEach(s=>s.toggleAttribute("aria-current",+s.dataset.g===p.g));moveTrain();pgc();tint(p.g);
  if(push!==false&&location.hash!=="#"+p.id)history.replaceState(null,"","#"+p.id)}
 function rerender(){const y=scrollY;go(cur,false);scrollTo(0,y)}
-function moveTrain(){const ic=document.querySelector(".stw[data-cur] .ico");if(!ic)return;const r=ic.getBoundingClientRect(),R=route.getBoundingClientRect(),T=$("#trk").getBoundingClientRect(),c=r.left+r.width/2;
- $("#train").style.left=Math.max(0,c-R.left-78)+"px";$("#fill").style.width=Math.max(0,Math.min(100,(c-T.left)/T.width*100))+"%";
- const a=document.querySelector(".subb[aria-current]"),ind=$("#ind");if(a&&ind){ind.style.left=a.offsetLeft+"px";ind.style.width=a.offsetWidth+"px";a.scrollIntoView({block:"nearest",inline:"center"})}}
+function trainSVG(g){const n=[0,1,2,3,3,4][g-1],W=40+n*32;let h=`<svg width="${W}" height="30" viewBox="0 0 ${W} 30"><g class="bob">`;
+ for(let k=0;k<n;k++){const x=k*32,fill=g===6?AXC[k]:g===4?"#2a2f36":"#1f2a2c";h+=`<rect x="${x}" y="4" width="29" height="17" rx="4" fill="${fill}" stroke="${g===6?"#fff6":SC[g-1]}" stroke-width="1.5"/>`;
+  if(g===2)h+=`<path d="M${x+9} 17V10l5-3 5 3v7" fill="none" stroke="#38bdf8" stroke-width="1.6"/>`;
+  if(g===3)h+=`<path class="flow" d="M${x+6} 16 L${x+14} 9 L${x+23} 15" fill="none" stroke="#2dd4bf" stroke-width="1.4"/>`+[6,14,23].map((d,j)=>`<circle cx="${x+d}" cy="${[16,9,15][j]}" r="2.3" fill="#d3ffe0"/>`).join("");
+  if(g===4)h+=[0,1].map(j=>`<circle cx="${x+9+j*11}" cy="12.5" r="3.6" fill="${["#34d399","#38bdf8","#facc15","#fb7185","#a78bfa","#2dd4bf"][(k*2+j)%6]}"/>`).join("");
+  if(g===5)for(let j=0;j<6;j++)h+=`<circle cx="${x+6+(j%3)*8}" cy="${9+Math.floor(j/3)*7}" r="2" fill="#ffd84a"/>`;
+  if(g===6)h+=`<text x="${x+14.5}" y="17" text-anchor="middle" font-size="11" font-weight="900" fill="#081012">${AXT[k]}</text>`;
+  h+=`<circle cx="${x+7}" cy="24" r="3" fill="#111"/><circle cx="${x+22}" cy="24" r="3" fill="#111"/>`}
+ const lx=n*32;h+=`<path d="M${lx} 4h22a12 12 0 0 1 12 12v5h-34z" fill="#ffd84a"/><rect x="${lx+5}" y="8" width="10" height="6" rx="2" fill="#1b1b1b"/><circle cx="${lx+31}" cy="15" r="2.2" fill="#fff"/><circle cx="${lx+8}" cy="24" r="3" fill="#111"/><circle cx="${lx+26}" cy="24" r="3" fill="#111"/><text x="${lx+17}" y="20" text-anchor="middle" font-size="5.5" font-weight="900" fill="#5b4a00">ISBM</text></g></svg>`;
+ if(g===5)h+=[0,1,2,3,4].map(j=>`<span class="board-dot" style="left:${8+j*W/5}px;top:6px;animation-delay:${j*.3}s"></span>`).join("");
+ return {h,W}}
+let lastG=0;
+function layout(){const p=P[cur],W=route.clientWidth;if(!W)return;const n=P.filter(x=>x.g===p.g).length,isM=W<700;
+ const w=G.map((_,i)=>i+1===p.g?(n>1?n*(isM?1.7:1.3)+1:1.5):1),T=w.reduce((a,b)=>a+b,0),L=26,R=W-14,u=(R-L)/T;
+ const xs=[];let acc=L;w.forEach(v=>{xs.push(acc);acc+=v*u});
+ document.querySelectorAll(".mn").forEach((b,i)=>b.style.left=(xs[i]+19)+"px");
+ const segEnd=(p.g<6?xs[p.g]+19:R)-(p.g<6?62:12),x0=xs[p.g-1]+19;let tx=x0;
+ document.querySelectorAll(".sb").forEach(b=>{const g=+b.dataset.sg,sub=P.filter(x=>x.g===g),k=sub.findIndex(x=>x.id===b.dataset.go),open=g===p.g&&sub.length>1;
+  const sx=open?x0+62+k*((segEnd-x0-62)/Math.max(1,sub.length-1)):xs[g-1]+19;b.style.left=sx+"px";b.classList.toggle("open",open);
+  b.toggleAttribute("aria-current",b.dataset.go===p.id);b.classList.toggle("past",open&&k<sub.indexOf(p));if(b.dataset.go===p.id&&open)tx=sx});
+ if(p.g!==lastG){const t=trainSVG(p.g);$("#train").innerHTML=t.h;$("#train").dataset.w=t.W;lastG=p.g}
+ const tw=+$("#train").dataset.w,single=n===1;$("#train").style.left=(single?Math.min(x0+26,R-tw):Math.max(0,tx-tw-10))+"px";
+ $("#fill").style.width=Math.max(0,tx)+"px";$("#cap").textContent=CAP[p.g-1]}
+const moveTrain=layout;
 function pgc(){const f=(cur+1)/P.length,L=2*Math.PI*14;$("#pgc").innerHTML=`<svg viewBox="0 0 36 36" class="h-9 w-9 -rotate-90"><circle cx="18" cy="18" r="14" fill="none" stroke="#ffffff1f" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="${SC[P[cur].g-1]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(L*f).toFixed(1)} ${L.toFixed(1)}" style="transition:stroke-dasharray .6s"/></svg><span class="hidden sm:block text-[13px] font-extrabold text-white/80" style="font-family:'Barlow Condensed'">${cur+1} / ${P.length}</span>`}
 addEventListener("resize",()=>{moveTrain();if(P[cur].g===1)drawCover()});
 addEventListener("hashchange",()=>{const i=idx[location.hash.slice(1)];if(i!=null&&i!==cur)go(i,false)});
@@ -596,7 +613,7 @@ addEventListener("keydown",e=>{if($("#scrim").classList.contains("on")){if(e.key
  if(e.target.matches("input,textarea"))return;if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1);
  if(e.key==="Enter"){const g=e.target.closest&&e.target.closest("[data-gog]");if(g)go(P.findIndex(x=>x.g===+g.dataset.gog));if(e.target.id==="lever"){pk=pk==="m"?"b":"m";rerender()}}});
 document.addEventListener("click",e=>{const t=e.target;let b;
- if(b=t.closest(".st")){go(P.findIndex(x=>x.g===+b.dataset.g));return}
+ if(b=t.closest(".mn")){go(P.findIndex(x=>x.g===+b.dataset.g));return}
  if(b=t.closest("[data-gog]")){go(P.findIndex(x=>x.g===+b.dataset.gog));return}
  if(b=t.closest("[data-go]")){go(idx[b.dataset.go]);return}
  if(t.closest("#pv")){go(cur-1);return}if(t.closest("#nx")){go(cur+1);return}

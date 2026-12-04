@@ -626,6 +626,7 @@ size();addEventListener("resize",size);
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 (function tick(){cx.clearRect(0,0,cv.width,cv.height);dots.forEach(d=>{if(!calm){d.x+=d.v;if(d.x>cv.width)d.x=0}cx.fillStyle=`rgba(${tc},.35)`;cx.beginPath();cx.arc(d.x,d.y,d.r,0,7);cx.fill()});if(!calm)requestAnimationFrame(tick)})();
 go(idx[location.hash.slice(1)]??0,false);
+addEventListener("load",()=>setTimeout(moveTrain,300));setTimeout(moveTrain,900);
 }
 </script>
 </body>

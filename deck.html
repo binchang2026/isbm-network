@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ISBM 人脈商機路線圖</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>try{tailwind.config={corePlugins:{preflight:false}}}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=LXGW+WenKai+TC&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 給 ISBM 夥伴的策略簡報：從「改善商會運作」一路走到「新的商業主軸」，看完要願意試線上媒合、組 Power Team、用名單陌開。
@@ -25,22 +27,23 @@ body[data-g="3"]{background:linear-gradient(#ffffff10 2px,transparent 2px) 0 0/6
 body[data-g="4"]{background:repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 120px),linear-gradient(180deg,#2b3236,#171b1e 70%,#0f1214)}
 body[data-g="5"]{background:repeating-linear-gradient(0deg,#ffd84a0a 0 1px,transparent 1px 34px),linear-gradient(170deg,#23200f,#0f0d07)}
 body[data-g="6"]{background:radial-gradient(ellipse at 20% 0,#3a1f2a,transparent 60%),linear-gradient(180deg,#1b1420,#0b090d)}
-header{position:sticky;top:0;z-index:20;background:rgba(6,10,11,.8);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;padding:8px max(3vw,14px) 0;font-weight:900;font-size:15px}
-.brand span{font:800 13px "Barlow Condensed";letter-spacing:.14em;color:var(--mint)}
-.modesw{margin-left:auto;display:flex;gap:2px;padding:3px;border:1px solid rgba(185,237,194,.3);border-radius:99px;background:#04120b;font-size:12px}
-.modesw a{padding:6px 12px;border-radius:99px;color:#a3b7a6;text-decoration:none;white-space:nowrap}.modesw a.on{background:var(--lemon);color:#231b00;font-weight:800}
-.route{position:relative;display:flex;justify-content:space-between;padding:12px max(3vw,14px) 6px;overflow-x:auto;scrollbar-width:none}
-.route::before{content:"";position:absolute;left:max(3vw,14px);right:max(3vw,14px);top:28px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--mint),var(--sky),var(--lemon),var(--coral),var(--lemon),#c79cff)}
-.st{position:relative;z-index:1;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;min-width:70px;padding:0 4px}
-.st i{width:22px;height:22px;border-radius:50%;background:#0c1514;border:5px solid var(--ink);transition:transform .3s}
-.st b{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap}
-.st[aria-current] i{transform:scale(1.25);border-color:var(--lemon)}.st[aria-current] b{color:var(--ink)}
-#train{position:absolute;top:10px;z-index:2;width:46px;height:20px;transition:left .7s cubic-bezier(.6,0,.3,1);pointer-events:none}
-.subs{display:flex;gap:6px;justify-content:center;padding:4px 0 8px;min-height:42px;flex-wrap:wrap}
-.subs button{min-width:40px;min-height:32px;border-radius:99px;border:1px solid var(--line);background:#ffffff0d;font:800 15px "Barlow Condensed";padding:0 10px}
-.subs button span{font:400 12px "Noto Sans TC";margin-left:5px}
-.subs button[aria-current]{background:var(--ink);color:#0c1514}
+header{position:sticky;top:0;z-index:20}
+.modesw{display:flex;gap:2px;padding:3px;border:1px solid rgba(185,237,194,.3);border-radius:99px;background:#04120b;font-size:12px}
+.modesw a{padding:6px 12px;border-radius:99px;color:#a3b7a6;text-decoration:none;white-space:nowrap;transition:background .3s}.modesw a.on{background:var(--lemon);color:#231b00;font-weight:800}
+.stw .ico{background:#0b1012;border-color:rgba(255,255,255,.18);color:#8e9a95}
+.stw[data-done] .ico{background:color-mix(in srgb,var(--c) 22%,#0b1012);border-color:var(--c);color:var(--c)}
+.stw[data-cur] .ico{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 45%,#fff));border-color:#fff;color:#081012;transform:scale(1.22) rotate(-6deg);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 28%,transparent),0 0 36px var(--c)}
+.stw .ping{display:none}.stw[data-cur] .ping{display:block;background:var(--c)}
+.stw[data-cur] b{color:#fff}.stw .cnt{background:var(--c);color:#081012}
+.stw .menu{opacity:0;pointer-events:none;transform:translateY(-6px);transition:all .25s}
+.stw:hover .menu,.stw:focus-within .menu{opacity:1;pointer-events:auto;transform:none}
+.shimmer{background:linear-gradient(90deg,transparent,#ffffff8c,transparent);animation:sh 2.4s infinite}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#train{transition:left .8s cubic-bezier(.6,0,.3,1);filter:drop-shadow(0 0 10px #ffd84a)}
+#train .bob{animation:bob .7s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-2px)}}
+#ind{transition:left .45s cubic-bezier(.5,0,.2,1),width .45s}
+.subb[aria-current]{color:#081012}
+@media(max-width:640px){.stw b{font-size:10px}.stw .ico{width:34px!important;height:34px!important}.stw .menu{display:none}}
 main{position:relative;z-index:1;max-width:1280px;margin:auto;padding:18px max(3vw,14px) 18px;min-height:calc(100vh - 140px)}
 .page{animation:wipe .55s cubic-bezier(.2,.7,.2,1)}
 @keyframes wipe{from{opacity:0;clip-path:inset(0 0 0 30%);transform:translateX(24px)}to{opacity:1;clip-path:inset(0);transform:none}}
@@ -181,11 +184,16 @@ tr[data-row]{cursor:pointer}tr[data-row]:hover td{background:#ffffff0c}
 </head>
 <body data-g="1">
 <canvas id="fx"></canvas>
-<header>
- <div class="brand">ISBM 人脈商機路線圖 <span>FROM CONNECTION TO CO-CREATION</span>
-  <div class="modesw" role="navigation" aria-label="切換"><a href="index.html">媒合網站</a><a href="deck.html" class="on">簡報</a><a href="lingya.html">陌開研究</a></div></div>
- <div class="route" id="route"><svg id="train" viewBox="0 0 46 20" aria-hidden="true"><rect x="1" y="2" width="42" height="15" rx="7" fill="#ffd84a"/><rect x="6" y="5" width="8" height="6" rx="2" fill="#1b1b1b"/><rect x="17" y="5" width="8" height="6" rx="2" fill="#1b1b1b"/><rect x="28" y="5" width="8" height="6" rx="2" fill="#1b1b1b"/><circle cx="40" cy="9" r="2" fill="#fff"/></svg></div>
- <div class="subs" id="subs"></div>
+<header class="border-b border-white/10 bg-[#05090a]/80 backdrop-blur-xl shadow-[0_10px_40px_rgba(0,0,0,.45)]">
+ <div class="flex items-center gap-3 px-[max(3vw,14px)] pt-2.5">
+  <span class="relative flex h-3 w-3"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span><span class="relative inline-flex h-3 w-3 rounded-full bg-emerald-400"></span></span>
+  <b class="bg-gradient-to-r from-emerald-300 via-sky-300 to-yellow-200 bg-clip-text text-[16px] font-black tracking-wide text-transparent">ISBM 人脈商機路線圖</b>
+  <span class="hidden md:inline rounded-full bg-white/5 px-2.5 py-0.5 text-[11px] font-bold tracking-[.18em] text-emerald-300 ring-1 ring-white/10" style="font-family:'Barlow Condensed'">FROM CONNECTION TO CO-CREATION</span>
+  <div id="pgc" class="ml-auto flex items-center gap-2"></div>
+  <div class="modesw" role="navigation" aria-label="切換"><a href="index.html">媒合網站</a><a href="deck.html" class="on">簡報</a><a href="lingya.html">陌開研究</a></div>
+ </div>
+ <div id="route" class="relative mx-[max(3vw,14px)] mt-3 h-[74px]"></div>
+ <div class="flex justify-center px-3 pb-2.5"><div id="subs" class="relative inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl bg-white/5 p-1 ring-1 ring-white/10 shadow-[0_8px_30px_rgba(0,0,0,.35)]"></div></div>
 </header>
 <main id="main"></main>
 <div class="scrim" id="scrim"><div class="modal glass" role="dialog" aria-modal="true"><button class="x" id="mx" aria-label="關閉">×</button><div id="mc"></div><div class="mnav"><button class="nb" id="mp">‹ 上一張</button><button class="nb" id="mn">下一張 ›</button></div></div></div>
@@ -559,14 +567,29 @@ function drawAx(k){const s=$("#axs");if(!s)return;let h="";
   s.innerHTML=h+`<text x="200" y="285" text-anchor="middle" fill="#c2cbc6" font-size="13">點一個學習館，陀螺轉過去</text>`;s.onclick=e=>{const g=e.target.closest("[data-hall]");if(g){eSel=+g.dataset.hall;drawAx("edu")}}}
 }
 /* ---------- 導覽 ---------- */
-const route=$("#route");route.insertAdjacentHTML("beforeend",G.map((n,i)=>`<button class="st" data-g="${i+1}"><i></i><b>${n}</b></button>`).join(""));
+const route=$("#route");
+const SC=["#34d399","#38bdf8","#2dd4bf","#facc15","#fb7185","#a78bfa"];
+const ICON=['<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>','<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>','<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.2 11 16.8 6.2M7.2 13l9.6 4.8"/>','<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/>','<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>','<path d="M5 19c1-4 3-7 7-11 3-3 6-4 7-4 0 1-1 4-4 7-4 4-7 6-11 7z"/><path d="M9 15l-3 3M14 6l4 4"/>'];
+route.innerHTML=`<div id="trk" class="absolute left-[8%] right-[8%] top-[20px] h-2 overflow-hidden rounded-full bg-white/10"><div id="fill" class="relative h-full w-0 overflow-hidden rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 via-yellow-300 via-rose-400 to-violet-400 transition-all duration-700 ease-out"><span class="shimmer absolute inset-0"></span></div></div>
+<div class="relative flex justify-between">${G.map((n,i)=>{const sub=P.filter(x=>x.g===i+1);return `<div class="stw group relative flex w-[16%] flex-col items-center" style="--c:${SC[i]}">
+ <button class="st flex flex-col items-center gap-1.5 border-0 bg-transparent p-0" data-g="${i+1}" aria-label="${n}">
+  <span class="ico relative grid h-11 w-11 place-items-center rounded-2xl border-2 transition-all duration-500 group-hover:-translate-y-1"><span class="ping absolute inset-0 animate-ping rounded-2xl opacity-40"></span><svg viewBox="0 0 24 24" class="relative h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[i]}</svg>${sub.length>1?`<span class="cnt absolute -right-2 -top-2 grid h-5 min-w-[20px] place-items-center rounded-full px-1 text-[10px] font-black">${sub.length}</span>`:""}</span>
+  <b class="whitespace-nowrap text-[12px] font-bold text-white/60 transition-colors">${n}</b></button>
+ ${sub.length>1?`<div class="menu absolute top-[70px] z-30 w-44 rounded-2xl bg-[#0b1214]/95 p-1.5 shadow-2xl ring-1 ring-white/15 backdrop-blur">${sub.map((x,j)=>`<button data-go="${x.id}" class="flex w-full items-center gap-2 rounded-xl border-0 bg-transparent px-2.5 py-1.5 text-left text-[13px] text-white/80 hover:bg-white/10 hover:text-white"><span class="grid h-5 w-5 place-items-center rounded-md text-[11px] font-black text-[#081012]" style="background:var(--c);font-family:'Barlow Condensed'">${j+1}</span>${x.s}</button>`).join("")}</div>`:""}
+</div>`}).join("")}</div>
+<svg id="train" class="pointer-events-none absolute top-[6px] z-10 h-[24px] w-[54px]" viewBox="0 0 54 24" aria-hidden="true"><g class="bob"><rect x="2" y="3" width="44" height="16" rx="8" fill="#ffd84a"/><rect x="7" y="6" width="8" height="6" rx="2" fill="#1b1b1b"/><rect x="18" y="6" width="8" height="6" rx="2" fill="#1b1b1b"/><rect x="29" y="6" width="8" height="6" rx="2" fill="#1b1b1b"/><circle cx="42" cy="10" r="2" fill="#fff"/><circle cx="12" cy="21" r="2.5" fill="#1b1b1b"/><circle cx="36" cy="21" r="2.5" fill="#1b1b1b"/></g></svg>`;
 function go(i,push){cur=Math.max(0,Math.min(P.length-1,i));const p=P[cur];document.body.dataset.g=p.g;
  $("#main").innerHTML=`<article class="page"><div class="kick">${p.k}</div><h1>${p.t}</h1><p class="lead">${p.l}</p>${p.r()}<div class="foot"><button class="nb" id="pv" ${cur?"":"disabled"}>‹ 上一頁</button><span class="note" style="align-self:center">← → 鍵換頁</span><button class="nb" id="nx" ${cur<P.length-1?"":"disabled"}>下一頁 ›</button></div></article>`;
- const sib=P.filter(x=>x.g===p.g);$("#subs").innerHTML=sib.length>1?sib.map((x,j)=>`<button data-go="${x.id}" ${x===p?"aria-current":""}>${j+1}<span>${x.s}</span></button>`).join(""):"";
- document.querySelectorAll(".st").forEach(s=>s.toggleAttribute("aria-current",+s.dataset.g===p.g));moveTrain();tint(p.g);
+ const sib=P.filter(x=>x.g===p.g),C=SC[p.g-1];$("#subs").style.setProperty("--c",C);
+ $("#subs").innerHTML=`<span id="ind" class="absolute top-1 bottom-1 rounded-xl shadow-lg" style="background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff))"></span>`+sib.map((x,j)=>`<button data-go="${x.id}" class="subb relative z-10 flex items-center gap-1.5 whitespace-nowrap rounded-xl border-0 bg-transparent px-3 py-1.5 text-[13px] font-bold text-white/70 transition-colors hover:text-white" ${x===p?"aria-current":""}><span class="text-[16px] font-extrabold" style="font-family:'Barlow Condensed'">${sib.length>1?j+1:"●"}</span>${x.s}</button>`).join("");
+ document.querySelectorAll(".stw").forEach((w,i)=>{w.toggleAttribute("data-cur",i+1===p.g);w.toggleAttribute("data-done",i+1<p.g)});
+ document.querySelectorAll(".st").forEach(s=>s.toggleAttribute("aria-current",+s.dataset.g===p.g));moveTrain();pgc();tint(p.g);
  if(push!==false&&location.hash!=="#"+p.id)history.replaceState(null,"","#"+p.id)}
 function rerender(){const y=scrollY;go(cur,false);scrollTo(0,y)}
-function moveTrain(){const s=document.querySelector(".st[aria-current] i");if(!s)return;const r=s.getBoundingClientRect(),R=route.getBoundingClientRect();$("#train").style.left=(r.left-R.left+route.scrollLeft+r.width/2-23)+"px";s.closest(".st").scrollIntoView({block:"nearest",inline:"center"})}
+function moveTrain(){const ic=document.querySelector(".stw[data-cur] .ico");if(!ic)return;const r=ic.getBoundingClientRect(),R=route.getBoundingClientRect(),T=$("#trk").getBoundingClientRect(),c=r.left+r.width/2;
+ $("#train").style.left=Math.max(0,c-R.left-78)+"px";$("#fill").style.width=Math.max(0,Math.min(100,(c-T.left)/T.width*100))+"%";
+ const a=document.querySelector(".subb[aria-current]"),ind=$("#ind");if(a&&ind){ind.style.left=a.offsetLeft+"px";ind.style.width=a.offsetWidth+"px";a.scrollIntoView({block:"nearest",inline:"center"})}}
+function pgc(){const f=(cur+1)/P.length,L=2*Math.PI*14;$("#pgc").innerHTML=`<svg viewBox="0 0 36 36" class="h-9 w-9 -rotate-90"><circle cx="18" cy="18" r="14" fill="none" stroke="#ffffff1f" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="${SC[P[cur].g-1]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(L*f).toFixed(1)} ${L.toFixed(1)}" style="transition:stroke-dasharray .6s"/></svg><span class="hidden sm:block text-[13px] font-extrabold text-white/80" style="font-family:'Barlow Condensed'">${cur+1} / ${P.length}</span>`}
 addEventListener("resize",()=>{moveTrain();if(P[cur].g===1)drawCover()});
 addEventListener("hashchange",()=>{const i=idx[location.hash.slice(1)];if(i!=null&&i!==cur)go(i,false)});
 addEventListener("keydown",e=>{if($("#scrim").classList.contains("on")){if(e.key==="Escape")closeM();if(e.key==="ArrowRight")stepM(1);if(e.key==="ArrowLeft")stepM(-1);return}

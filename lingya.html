@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>苓雅與周邊五區陌開名單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a field-sales analyst's worksheet: answer first, then filters, then the list
+   IDEA: a prospect ledger: heatmap ledger on top, filter rail on the left, compact rows
+   PICTURE: the age × type heatmap, shaded by count
+   COLOUR and TYPE: white, black, concrete planes, safety yellow for selection/heat; Hanken + Noto Sans TC
+   LAYOUT: KPI strip + insight sentence; 300px rail + table; dialog for one business */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#eee);--mute:light-dark(#5f5f5b,#a3a3a0);--plane:light-dark(#d8d8d4,#34342f);--soft:light-dark(#f3f3f1,#222220);--line:light-dark(#d6d6d1,#3a3a37);--hi:#ffe600;--hiInk:#111;--ok:light-dark(#1d6b3a,#7fd39b);--bad:light-dark(#9b2c1c,#ff9b85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(3vw,14px)}
+header{padding:24px 0 8px}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.1;margin:0;text-wrap:balance}
+.src{color:var(--mute);font-size:13px;margin:6px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:18px}
+.kpi{background:var(--bg);padding:12px 14px}
+.kpi small{display:block;font-size:13px;color:var(--mute)}
+.kpi strong{font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute);display:block}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.insight{font-size:17px;margin:14px 0 0;padding:12px 14px;background:var(--soft);border-left:4px solid var(--hi)}
+.insight b{font-weight:700}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px;margin:22px auto 40px}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+aside details{border-top:1px solid var(--line);padding:4px 0 12px}
+aside summary{cursor:pointer;font-weight:700;padding:10px 0 6px;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+aside summary::after{content:"＋";color:var(--mute)}aside details[open]>summary::after{content:"－"}
+aside summary::-webkit-details-marker{display:none}
+.hint{font-size:13px;color:var(--mute);margin:0 0 8px}
+.heat{width:100%;border-collapse:separate;border-spacing:2px;font-variant-numeric:tabular-nums}
+.heat th{font-size:12px;color:var(--mute);font-weight:500;padding:2px 4px;text-align:right}
+.heat th:first-child{text-align:left}
+.heat td.l{font-size:13px;white-space:nowrap;padding-right:4px}
+.hc{all:unset;box-sizing:border-box;display:block;width:100%;padding:7px 6px;text-align:right;font-size:14px;cursor:pointer;min-height:36px;color:var(--ink)}
+.hc.on{outline:3px solid var(--ink);outline-offset:-3px;font-weight:700}
+.hc:hover{outline:1px solid var(--ink);outline-offset:-1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;box-sizing:border-box;border:1px solid var(--line);padding:5px 10px;min-height:34px;font-size:14px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;background:var(--bg)}
+.chip b{font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.chip.on{background:var(--hi);color:var(--hiInk);border-color:var(--hiInk)}.chip.on b{color:var(--hiInk)}
+.chip:disabled{opacity:.4;cursor:default}
+.bars{display:grid;gap:2px}
+.bar{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;padding:3px 4px;cursor:pointer;font-size:14px;min-height:30px}
+.bar.wide{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 3.2em;font-size:13px}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar i{display:block;height:10px;background:var(--plane)}
+.bar b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.bar:hover{background:var(--soft)}.bar.on{background:var(--hi);color:var(--hiInk)}.bar.on i{background:var(--hiInk)}
+.grp{font-size:12px;color:var(--mute);margin:10px 0 2px;font-weight:700}
+.sub{font-size:12px;color:var(--mute);margin:8px 0 4px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bar-top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.active{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
+.active .count{font-size:20px;font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}
+.pill{all:unset;cursor:pointer;background:var(--hi);color:var(--hiInk);padding:3px 8px;font-size:14px;min-height:30px;display:inline-flex;align-items:center;gap:4px}
+.pill::after{content:"×";font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+input[type=search],select,textarea{font:16px "Hanken Grotesk","Noto Sans TC",sans-serif;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=search]{flex:1 1 220px}
+.btn{font:500 15px "Hanken Grotesk","Noto Sans TC",sans-serif;padding:9px 14px;min-height:44px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:default}
+table.list{width:100%;border-collapse:collapse;margin-top:6px}
+.list th{font-size:13px;color:var(--mute);font-weight:500;text-align:left;padding:8px 8px;border-bottom:1px solid var(--ink)}
+.list td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.list tbody tr{cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 64px}
+.list tbody tr:hover{background:var(--soft)}
+.list .nm{font-weight:700}
+.list .sm{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{font-size:13px;white-space:nowrap;padding:2px 6px;border:1px solid var(--line)}
+.st.act{border-color:var(--ok);color:var(--ok)}.st.ina{border-color:var(--bad);color:var(--bad)}.st.unk{color:var(--mute)}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:18px 0}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+@media(max-width:600px){.list thead{display:none}.list tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:8px 0;border-bottom:1px solid var(--line)}.list td{border:0;padding:2px 4px}.list td.c-ind{grid-column:1/-1}.list td.c-cap{display:none}}
+dialog{border:1px solid var(--ink);padding:0;max-width:640px;width:calc(100% - 24px);background:var(--bg);color:var(--ink);max-height:90dvh}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.dh{display:flex;justify-content:space-between;gap:10px;padding:16px 18px 8px;position:sticky;top:0;background:var(--bg)}
+.dh h2{margin:0;font-size:22px;line-height:1.25}
+.db{padding:0 18px 18px}
+.db dl{display:grid;grid-template-columns:6em minmax(0,1fr);gap:4px 10px;margin:0 0 14px;font-size:15px}
+.db dt{color:var(--mute)}.db dd{margin:0}
+.lk h3{font-size:13px;color:var(--mute);margin:12px 0 4px;font-weight:500}
+.lk a{display:inline-block;margin:0 6px 6px 0;padding:7px 12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;min-height:36px}
+.lk a:hover{border-color:var(--ink)}
+.tagf{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:grid;gap:10px}
+.tagf label.ck{font-size:14px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:6px 10px;margin:0 6px 6px 0;cursor:pointer;min-height:36px}
+.radios{display:flex;flex-wrap:wrap}
+.saved{font-size:13px;color:var(--ok);min-height:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.modesw{display:flex;gap:2px;padding:3px;border:1px solid rgba(185,237,194,.3);border-radius:99px;background:#04120b;font-size:12px}.modesw a{margin:0;border:0;padding:6px 12px;border-radius:99px;color:#a3b7a6;text-decoration:none;white-space:nowrap}.modesw a.on{background:#ffd84a;color:#231b00;font-weight:800}.swbar{position:sticky;top:0;z-index:30;background:#04120b;display:flex;justify-content:space-between;align-items:center;padding:8px max(3vw,14px);gap:10px;font:800 13px "Hanken Grotesk","Noto Sans TC";color:#e9f1e8;letter-spacing:.06em}.bar-top{top:50px}</style></head><body>
+<div class="swbar"><span>ISBM · 陌開研究</span><div class="modesw" role="navigation" aria-label="切換"><a href="index.html" class="">媒合網站</a><a href="deck.html" class="">簡報</a><a href="lingya.html" class="on">陌開研究</a></div></div>
+<div class="wrap">
+<header>
+<h1>苓雅與周邊五區陌開名單</h1>
+<p class="src">財政部全國營業(稅籍)登記資料集 2026-11-24 版，營業地址在高雄市苓雅區及鄰近的三民、鳳山、前鎮、前金、新興區，共 <span id="totalN">…</span> 家。左邊選條件，右邊出名單，點一家看聯繫方式並標記。</p>
+<div class="kpis" id="kpis"></div>
+<p class="insight" id="insight">載入中…</p>
+</header>
+</div>
+<div class="wrap layout">
+<aside>
+<details open><summary>⓪ 行政區</summary><p class="hint">苓雅區為中心：北三民、東鳳山、南前鎮、西南前金、西北新興。</p><div class="chips" id="dists"></div></details>
+<details open id="dAge"><summary>① 成立年限 × 型態</summary><p class="hint">顏色越深家數越多，點格子篩選。</p><table class="heat" id="heat"></table></details>
+<details open><summary>② 資本額</summary><p class="hint">預設先看 100 萬以上。</p><div class="chips" id="caps"></div></details>
+<details open><summary>③ 行業主題</summary><p class="hint">跨大類，例如「食品餐飲」包含批發、零售、餐廳、食品製造。</p><div class="chips" id="themes"></div></details>
+<details open><summary>④ 行業大類</summary><div class="bars" id="bars"></div></details>
+<details open id="dSub" hidden><summary id="subTitle">⑤ 細項行業</summary><div class="bars" id="sub"></div></details>
+<details open><summary>⑥ 網路狀態</summary><p class="hint">在名單裡點開一家查證後標記，這裡就會統計。</p><div class="sub">網路活躍</div><div class="chips" id="netA"></div><div class="sub">網路不活躍</div><div class="chips" id="netI"></div><div class="sub">待查</div><div class="chips" id="netU"></div></details>
+<details open><summary>⑦ 有招聘</summary><div class="chips" id="jobsF"></div></details>
+</aside>
+<main>
+<div class="bar-top">
+<div class="active" id="active"></div>
+<div class="tools">
+<input type="search" id="q" placeholder="搜尋名稱、地址或行業" aria-label="搜尋">
+<select id="sort" aria-label="排序"><option value="new">新設立的在前</option><option value="old">老字號在前</option><option value="cap">資本額大的在前</option></select>
+<button class="btn pri" id="copy">複製名單 CSV</button>
+</div>
+</div>
+<table class="list"><thead><tr><th>名稱</th><th>行業</th><th class="num">設立</th><th class="num c-cap">資本額</th><th>網路</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<dialog id="dlg" aria-labelledby="dName"><div class="dh"><h2 id="dName"></h2><form method="dialog"><button class="btn" aria-label="關閉">關閉</button></form></div><div class="db" id="dBody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="data.js"></script>
+<script>
+{
+const DIST=['苓雅區','三民區','鳳山區','前鎮區','前金區','新興區'];
+const AGE=['未滿1年','1–3年','3–5年','5–10年','10–20年','20–30年','30年以上'];
+const TYPES=['商行','公司','其他'];
+const WEB=[['ecom','有做電商'],['site','只有官網'],['social','FB / IG'],['contact','只有 Mail / LINE'],['none','完全沒有網路']];
+const ACTIVE=['ecom','site','social'];
+const JOBS=[['104','104'],['1111','1111'],['518','518熊班'],['chick','小雞上工'],['dagong','打工趣']];
+const SEC=[[3,'農林漁牧'],[7,'礦業土石'],[34,'製造業'],[35,'電力燃氣'],[39,'用水污染整治'],[43,'營建工程'],[46,'批發業'],[48,'零售業'],[54,'運輸倉儲'],[56,'住宿餐飲'],[63,'出版影音資通訊'],[66,'金融保險'],[68,'不動產'],[76,'專業科學技術'],[82,'支援服務'],[84,'公共行政'],[85,'教育'],[88,'醫療社工'],[93,'藝術娛樂休閒'],[99,'其他服務']];
+const THEMES=[["生活服務", "開鎖|配鎖|刻印|裱背|維修|洗衣|搬家|三溫暖|殯葬|婚"], ["寵物", "寵物|動物"], ["醫療保健", "醫療|藥|保健|眼鏡|醫院|診所|牙|護理|長期照顧|健康|衛生用紙|紙尿褲"], ["美妝美髮", "化粧|香皂|沐浴|洗髮|整髮|美髮|美容|香水|美甲|理髮|美體|護膚"], ["機械設備", "機械|原動機|輸送|儀器|量測|實驗設備|飲用水設備|消防"], ["家居家電", "家具|家用|家電|家飾|寢具|窗簾|地毯|壁紙|廚櫃|衛浴|照明|器皿|餐具|清潔|鏡子|居家|宗教|喪葬|棺木|殯葬|洗衣|搬家"], ["住宿觀光", "旅館|住宿|觀光|民宿|旅遊"], ["食品餐飲", "食品|飲料|飲品|餐|小吃|麵|便當|烘焙|早餐|咖啡|茶|酒|菸|檳榔|肉|魚|水產|蔬|果|米|糖|餅|蛋|乳|奶|油脂|調味|雜糧|豆|罐頭|醃漬|冰|蜂蜜|西點|麵包|青草|鹽|辛料|香料|稻|麥|畜|禽|屠宰|飲用|淨水|食|膳|飲"], ["服飾配件", "服裝|服飾|衣|鞋|襪|帽|皮包|手提包|織|布|紗|珠寶|飾|鐘錶|洋傘|行李箱|縫紉|帆布|成衣"], ["化工原料", "化學|塑膠|橡膠|溶劑|染料|顏料|礦物|煤|焦炭|液化石油|基本金屬|廢|回收|紙張|紙盒|紙袋"], ["建材營建", "建材|五金|金屬|鋼|水泥|砂石|木材|合板|玻璃|石材|瓷磚|磚|漆|塗料|門窗|石灰|矽酸鈣|貨櫃屋|纖維板|營造|建築|土木|裝修|裝潢|水電|拆除|整地|機電|管道|空調|冷凍|室內設計|景觀|清運|防水|油漆|鷹架|模板|鋼筋|混凝土|電器承裝|工程|營建|開發|搭建|整治|鐵皮|鑄"], ["通路電商", "綜合|便利商店|超級市場|雜貨|量販|百貨|購物|郵購|傳銷|直銷|拍賣|自動販賣|非店面|合作社|經紀|代理|專賣|全新商品|中古商品"], ["電子資訊", "電子|電腦|軟體|通訊|手機|電話|視聽|音響|資訊|網路|電池|光碟|照相|攝影器材|遊樂器|電力|電信|資料|程式|系統|數位"], ["汽機車交通", "汽車|機車|自行車|輪胎|運輸|停車|貨運|物流|快遞|倉儲|客運|計程車|汽油|柴油|煤油|瓦斯|燃料|潤滑油|報關|船|航空|旅行|租車|拖吊|貨櫃|郵政"], ["文教娛樂", "文具|書|雜誌|玩具|樂器|運動|手工藝|模型|釣具|登山|教育|補習|才藝|遊戲|娛樂|藝術|古玩|休閒|健身|演藝|音樂|影片|電影|視聽歌唱|網咖|彩券|博物|圖書|展演|舞|語文|技藝|夾娃娃|視唱|ＫＴＶ|撞球|球場|球館|瑜珈|劇團|電台|電視|新聞|繪畫|創作|上網"], ["廣告設計行銷", "廣告|設計|行銷|印刷|公關|展覽|會議|攝影|出版|影像|翻譯|包裝"], ["金融不動產", "金融|保險|銀行|證券|投資|不動產|房屋|租賃|代銷|信託|典當|金（銀）條|融資|期貨|票券|控股|出租"], ["專業顧問服務", "顧問|會計|法律|律師|代書|地政|研究|檢測|技術|翻譯|人力|仲介|派遣|管理|保全|清潔服務|徵信|獸醫|工商服務|環境|驗證|代辦|秘書|命理|婚|服務"], ["農林漁牧", "農|漁|園藝|花卉|切花|盆栽|種苗|肥料|林|撈|養殖"]].map(([k,p])=>[k,new RegExp(p)]);
+const thOf=n=>{for(const[k,re]of THEMES)if(re.test(n))return k;return'其他'};
+const secOf=c=>{const n=parseInt(String(c).slice(0,2),10);if(isNaN(n))return'未分類';for(const[m,s]of SEC)if(n<=m)return s;return'其他服務'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString();
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+const NOW=115+10/12,PER=50;
+let R=[],tags={},db=null,cur=null;
+const st={dist:0,cap:'ge100',age:null,type:null,theme:null,sec:null,ind:null,web:null,job:null,q:'',sort:'new',page:0};
+const CAPS=[['lt10','未滿10萬',0,1e5],['10-50','10–50萬',1e5,5e5],['50-100','50–100萬',5e5,1e6],['ge100','100萬以上',1e6,Infinity],['100-500','100–500萬',1e6,5e6],['500-1000','500–1000萬',5e6,1e7],['1000-1e4','1000萬–1億',1e7,1e8],['ge1e4','1億以上',1e8,Infinity]];
+const bucket=a=>a<1?0:a<3?1:a<5?2:a<10?3:a<20?4:a<30?5:6;
+const roc=d=>{d=String(d);return`${+d.slice(0,-4)}/${d.slice(-4,-2)}/${d.slice(-2)}`};
+const webOf=r=>tags[r.id]?.web||'';
+const webLabel=w=>(WEB.find(x=>x[0]===w)||['','未查'])[1];
+
+function load(J){
+  R=J.rows.map(r=>{const org=J.orgs[r[5]],d=String(r[4]),age=NOW-(+d.slice(0,-4)+(+d.slice(-4,-2)-1)/12);
+    return{d:r[8]||0,id:r[0],name:r[1],addr:r[2],cap:r[3],date:d,org,type:(org==='獨資'||org==='合夥')?'商行':org.includes('公司')?'公司':'其他',age,b:isNaN(age)?6:bucket(age),code:r[6],ind:r[7],th:thOf(r[7]),sec:secOf(r[6])}});
+  $('totalN').textContent=fmt(R.length);render();
+}
+const F={
+  dist:r=>st.dist===null||r.d===st.dist,
+  cap:r=>{if(!st.cap)return true;const c=CAPS.find(x=>x[0]===st.cap);return r.cap>=c[2]&&r.cap<c[3]},
+  age:r=>st.age===null||r.b===st.age, type:r=>!st.type||r.type===st.type, theme:r=>!st.theme||r.th===st.theme,
+  sec:r=>!st.sec||r.sec===st.sec, ind:r=>!st.ind||r.ind===st.ind,
+  web:r=>{if(!st.web)return true;const w=webOf(r);return st.web==='unk'?!w:st.web==='act'?ACTIVE.includes(w):st.web==='inact'?(w==='contact'||w==='none'):w===st.web},
+  job:r=>{if(!st.job)return true;const j=tags[r.id]?.jobs||[];return st.job==='any'?j.length>0:j.includes(st.job)},
+  q:r=>{const q=st.q.trim();return!q||r.name.includes(q)||r.addr.includes(q)||r.ind.includes(q)}
+};
+const sel=(...skip)=>R.filter(r=>{for(const k in F){if(skip.includes(k))continue;if(!F[k](r))return false}return true});
+const tally=(L,f)=>{const c={};for(const r of L){const k=f(r);c[k]=(c[k]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+
+function renderHead(L){
+  const shop=L.filter(r=>r.type==='商行').length,co=L.filter(r=>r.type==='公司').length,new3=L.filter(r=>r.age<3).length,checked=L.filter(r=>webOf(r)).length;
+  const ages=L.map(r=>r.age).filter(a=>!isNaN(a)).sort((a,b)=>a-b),med=ages.length?ages[Math.floor(ages.length/2)]:0;
+  $('kpis').innerHTML=`<div class="kpi"><small>符合條件</small><strong>${fmt(L.length)}</strong><span>家</span></div>
+<div class="kpi"><small>商行 / 公司</small><strong>${fmt(shop)} / ${fmt(co)}</strong><span>商行佔 ${pct(shop,L.length)}</span></div>
+<div class="kpi"><small>近 3 年新設</small><strong>${fmt(new3)}</strong><span>佔 ${pct(new3,L.length)}，成立中位數 ${med.toFixed(1)} 年</span></div>
+<div class="kpi"><small>已查網路狀態</small><strong>${fmt(checked)}</strong><span>還有 ${fmt(L.length-checked)} 家待查</span></div>`;
+  if(!L.length){$('insight').textContent='這個條件下沒有商家，移除上方黃色條件試試。';return}
+  const T=tally(L,r=>r.th),S=tally(L,r=>r.sec),I=tally(L,r=>r.ind);
+  const parts=[`這 <b>${fmt(L.length)}</b> 家裡，主題最多是<b>${esc(T[0][0])}</b>（${fmt(T[0][1])} 家，${pct(T[0][1],L.length)}）`];
+  if(T[1])parts.push(`其次<b>${esc(T[1][0])}</b>（${fmt(T[1][1])}）`);
+  parts.push(`大類以<b>${esc(S[0][0])}</b>最多，細項第一名是<b>${esc(I[0][0])}</b>（${fmt(I[0][1])} 家）`);
+  const act=L.filter(r=>ACTIVE.includes(webOf(r))).length,ina=L.filter(r=>['contact','none'].includes(webOf(r))).length;
+  parts.push(checked?`已查的 ${fmt(checked)} 家中，網路不活躍 <b>${fmt(ina)}</b> 家（${pct(ina,checked)}），這群最適合陌開`:'網路狀態還沒開始查');
+  $('insight').innerHTML=parts.join('，')+'。';
+}
+function renderHeat(){
+  const L=sel('age','type');const c={};for(const r of L){const k=r.b+'|'+r.type;c[k]=(c[k]||0)+1}
+  const cnt=(b,t)=>b===null?(t?L.filter(r=>r.type===t).length:L.length):t?c[b+'|'+t]||0:TYPES.reduce((s,x)=>s+(c[b+'|'+x]||0),0);
+  let mx=1;for(let i=0;i<7;i++)for(const t of TYPES)mx=Math.max(mx,cnt(i,t));
+  const cell=(b,t,shade)=>{const n=cnt(b,t),on=st.age===b&&st.type===t,p=shade?Math.round(n/mx*85):0;
+    return`<td><button class="hc${on?' on':''}" data-a="${b===null?'':b}" data-t="${t||''}" style="background:${shade?`color-mix(in oklab,var(--hi) ${p}%,var(--soft))`:'var(--bg)'}" aria-label="${b===null?'全部':AGE[b]} ${t||'合計'} ${n} 家">${fmt(n)}</button></td>`};
+  $('heat').innerHTML='<tr><th></th>'+TYPES.map(t=>`<th>${t}</th>`).join('')+'<th>合計</th></tr>'+
+    AGE.map((a,i)=>`<tr><td class="l">${a}</td>${TYPES.map(t=>cell(i,t,1)).join('')}${cell(i,null,0)}</tr>`).join('')+
+    `<tr><td class="l"><b>合計</b></td>${TYPES.map(t=>cell(null,t,0)).join('')}${cell(null,null,0)}</tr>`;
+}
+function chipsHTML(list,key,attr){return list.map(([k,l,n])=>`<button class="chip${st[key]===k?' on':''}" data-${attr}="${esc(k)}"${n||st[key]===k?'':' disabled'}>${esc(l)} <b>${fmt(n)}</b></button>`).join('')}
+function barsHTML(E,key,attr,wide){const m=E.length?Math.max(...E.map(e=>e[1])):1;return E.map(([k,n])=>`<button class="bar${wide?' wide':''}${st[key]===k?' on':''}" data-${attr}="${esc(k)}" title="${esc(k)}"><span>${esc(k)}</span><i style="width:${(n/m*100).toFixed(1)}%"></i><b>${fmt(n)}</b></button>`).join('')}
+function renderSide(){
+  st.distK=st.dist===null?'all':String(st.dist);const DL=sel('dist');$('dists').innerHTML=chipsHTML([['all','全部六區',DL.length],...DIST.map((n,i)=>[String(i),n,DL.filter(r=>r.d===i).length])].map(x=>x),'distK','dd');
+  const CL=sel('cap');$('caps').innerHTML=chipsHTML(CAPS.map(([k,l,a,b])=>[k,l,CL.filter(r=>r.cap>=a&&r.cap<b).length]),'cap','c');
+  $('themes').innerHTML=chipsHTML(tally(sel('theme','ind'),r=>r.th).map(([k,n])=>[k,k,n]),'theme','th');
+  const S=tally(sel('sec','ind'),r=>r.sec);
+  $('bars').innerHTML=barsHTML(S,'sec','s')||'<p class="hint">沒有資料</p>';
+  const show=st.sec||st.theme;$('dSub').hidden=!show;
+  if(show){const L=sel('ind');const E=tally(L,r=>r.ind);const tt={};for(const[k,n]of E){const t=thOf(k);tt[t]=(tt[t]||0)+n}
+    const groups=Object.entries(tt).sort((a,b)=>b[1]-a[1]);
+    $('subTitle').textContent=`⑤ 細項行業（${E.length} 項）`;
+    $('sub').innerHTML=groups.map(([t,n])=>`${groups.length>1?`<p class="grp">${esc(t)}　${fmt(n)} 家</p>`:''}${barsHTML(E.filter(e=>thOf(e[0])===t),'ind','i',1)}`).join('');}
+  const W=sel('web');const wc={};let unk=0,act=0,ina=0;for(const r of W){const w=webOf(r);if(!w)unk++;else{wc[w]=(wc[w]||0)+1;ACTIVE.includes(w)?act++:ina++}}
+  $('netA').innerHTML=chipsHTML([['act','全部活躍',act],...WEB.slice(0,3).map(([k,l])=>[k,l,wc[k]||0])],'web','w');
+  $('netI').innerHTML=chipsHTML([['inact','全部不活躍',ina],...WEB.slice(3).map(([k,l])=>[k,l,wc[k]||0])],'web','w');
+  $('netU').innerHTML=chipsHTML([['unk','還沒查',unk]],'web','w');
+  const J=sel('job');const jc={};let any=0;for(const r of J){const j=tags[r.id]?.jobs||[];if(j.length)any++;for(const x of j)jc[x]=(jc[x]||0)+1}
+  $('jobsF').innerHTML=chipsHTML([['any','任一平台',any],...JOBS.map(([k,l])=>[k,l,jc[k]||0])],'job','j');
+}
+function renderActive(n){
+  const P=[];if(st.dist!==null)P.push(['dist',DIST[st.dist]]);if(st.cap)P.push(['cap','資本額 '+CAPS.find(x=>x[0]===st.cap)[1]]);if(st.age!==null||st.type)P.push(['age',[st.age!==null?AGE[st.age]:'',st.type||''].filter(Boolean).join(' · ')]);
+  if(st.theme)P.push(['theme',st.theme]);if(st.sec)P.push(['sec',st.sec]);if(st.ind)P.push(['ind',st.ind]);
+  if(st.web)P.push(['web',{act:'網路活躍',inact:'網路不活躍',unk:'還沒查'}[st.web]||webLabel(st.web)]);
+  if(st.job)P.push(['job',st.job==='any'?'有招聘':'招聘 '+JOBS.find(x=>x[0]===st.job)[1]]);
+  $('active').innerHTML=`<span class="count">${fmt(n)} 家</span>`+(P.length?P.map(([k,l])=>`<button class="pill" data-rm="${k}" aria-label="移除條件 ${esc(l)}">${esc(l)}</button>`).join('')+'<button class="btn" id="reset" style="min-height:32px;padding:3px 10px">全部清除</button>':'<span class="hint" style="margin:0">尚未篩選，顯示全部</span>');
+}
+function renderRows(L){
+  const s=st.sort;L.sort((a,b)=>s==='cap'?b.cap-a.cap:s==='old'?(+a.date)-(+b.date):(+b.date)-(+a.date));
+  const pages=Math.max(1,Math.ceil(L.length/PER));if(st.page>=pages)st.page=pages-1;
+  $('rows').innerHTML=L.length?L.slice(st.page*PER,(st.page+1)*PER).map(r=>{const w=webOf(r);const cls=!w?'unk':ACTIVE.includes(w)?'act':'ina';
+    return`<tr data-id="${esc(r.id)}" tabindex="0"><td><span class="nm">${esc(r.name)}</span><span class="sm">${esc(r.org)}・${DIST[r.d]}${esc(r.addr)}</span></td><td class="c-ind">${esc(r.ind)}<span class="sm">${esc(r.th)}・${esc(r.sec)}</span></td><td class="num">${isNaN(r.age)?'–':r.age<1?'未滿1年':r.age.toFixed(0)+' 年'}<span class="sm">${roc(r.date)}</span></td><td class="num c-cap">${fmt(r.cap)}</td><td><span class="st ${cls}">${esc(webLabel(w))}</span></td></tr>`}).join(''):`<tr><td colspan="5" class="empty">沒有符合的商家</td></tr>`;
+  $('pager').innerHTML=pages>1?`<button class="btn" id="pv"${st.page?'':' disabled'}>上一頁</button><span>${st.page+1} / ${pages}</span><button class="btn" id="nx"${st.page<pages-1?'':' disabled'}>下一頁</button>`:'';
+}
+function render(){const L=sel();renderHead(L);renderHeat();renderSide();renderActive(L.length);renderRows(L)}
+
+function links(r){
+  const n=encodeURIComponent(r.name),g=q=>'https://www.google.com/search?q='+encodeURIComponent(q),a=x=>x.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join('');
+  return`<div class="lk"><h3>聯繫方式</h3>${a([['公司資料／電話','https://www.twincn.com/item.aspx?no='+encodeURIComponent(r.id)],['Google 地圖','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.name+' 高雄市'+DIST[r.d]+r.addr)]])}
+<h3>查網路狀態</h3>${a([['Google',g(r.name+' 高雄 '+DIST[r.d])],['FB','https://www.facebook.com/search/top?q='+n],['IG',g(r.name+' site:instagram.com')]])}
+<h3>查招聘</h3>${a([['104','https://www.104.com.tw/jobs/search/?keyword='+n],['1111','https://www.1111.com.tw/search/job?ks='+n],['518熊班',g(r.name+' site:518.com.tw')],['小雞上工',g(r.name+' 小雞上工')],['打工趣',g(r.name+' 打工趣')]])}</div>`;
+}
+function openCo(id){
+  const r=R.find(x=>x.id===id);if(!r)return;cur=r;const t=tags[id]||{},j=t.jobs||[];
+  $('dName').textContent=r.name;
+  $('dBody').innerHTML=`<dl><dt>型態</dt><dd>${esc(r.org)}</dd><dt>統編</dt><dd>${esc(r.id)}</dd><dt>設立</dt><dd>${roc(r.date)}（${isNaN(r.age)?'–':r.age.toFixed(1)} 年）</dd><dt>資本額</dt><dd>${fmt(r.cap)} 元</dd><dt>行業</dt><dd>${esc(r.ind)}<br><span class="hint">${esc(r.th)}・${esc(r.sec)}</span></dd><dt>地址</dt><dd>高雄市${DIST[r.d]}${esc(r.addr)}</dd></dl>${links(r)}
+<form class="tagf" id="tagf"><div><div class="sub">網路狀態</div><div class="radios"><label class="ck"><input type="radio" name="web" value=""${!t.web?' checked':''}>未查</label>${WEB.map(([k,l])=>`<label class="ck"><input type="radio" name="web" value="${k}"${t.web===k?' checked':''}>${l}</label>`).join('')}</div></div>
+<div><div class="sub">有在這些平台招聘</div>${JOBS.map(([k,l])=>`<label class="ck"><input type="checkbox" name="job" value="${k}"${j.includes(k)?' checked':''}>${l}</label>`).join('')}</div>
+<label><div class="sub">聯絡方式、拜訪紀錄</div><textarea name="note" rows="3" style="width:100%">${esc(t.note||'')}</textarea></label><div class="saved" id="saved"></div></form>`;
+  $('dlg').showModal();
+}
+let sT;
+function save(){
+  if(!cur)return;const f=$('tagf');const t={web:f.querySelector('input[name=web]:checked')?.value||'',jobs:[...f.querySelectorAll('input[name=job]:checked')].map(i=>i.value),note:f.note.value,ts:Date.now()};
+  const id=cur.id;tags[id]=t;$('saved').textContent='儲存中…';clearTimeout(sT);
+  sT=setTimeout(async()=>{try{if(db)await db.collection('tags').doc(id).set(t);localStorage.setItem('lytags',JSON.stringify(tags));$('saved').textContent='已儲存'}catch(e){try{localStorage.setItem('lytags',JSON.stringify(tags));$('saved').textContent='已存在這台裝置'}catch(_){$('saved').textContent='沒存到，請再試一次'}}},400);
+}
+$('dBody').addEventListener('change',save);$('dBody').addEventListener('input',e=>{if(e.target.name==='note')save()});
+$('dlg').addEventListener('close',()=>{cur=null;render()});
+
+document.addEventListener('click',e=>{
+  const T=e.target;let x;
+  if(x=T.closest('.hc')){const a=x.dataset.a===''?null:+x.dataset.a,t=x.dataset.t||null;if(st.age===a&&st.type===t){st.age=null;st.type=null}else{st.age=a;st.type=t}}
+  else if(x=T.closest('[data-th]')){st.theme=st.theme===x.dataset.th?null:x.dataset.th;st.ind=null}
+  else if(x=T.closest('[data-s]')){st.sec=st.sec===x.dataset.s?null:x.dataset.s;st.ind=null}
+  else if(x=T.closest('[data-i]')){st.ind=st.ind===x.dataset.i?null:x.dataset.i}
+  else if(x=T.closest('[data-dd]')){const v=x.dataset.dd;st.dist=v==='all'?null:(st.dist===+v?null:+v)}
+  else if(x=T.closest('[data-c]')){st.cap=st.cap===x.dataset.c?null:x.dataset.c}
+  else if(x=T.closest('[data-w]')){st.web=st.web===x.dataset.w?null:x.dataset.w}
+  else if(x=T.closest('[data-j]')){st.job=st.job===x.dataset.j?null:x.dataset.j}
+  else if(x=T.closest('[data-rm]')){const k=x.dataset.rm;if(k==='age'){st.age=null;st.type=null}else{st[k]=null;if(k==='sec'||k==='theme')st.ind=null}}
+  else if(T.id==='reset'){Object.assign(st,{dist:null,cap:null,age:null,type:null,theme:null,sec:null,ind:null,web:null,job:null,q:''});$('q').value=''}
+  else if(T.id==='pv'||T.id==='nx'){st.page+=T.id==='nx'?1:-1;const L=sel();renderRows(L);document.querySelector('main').scrollIntoView();return}
+  else if(x=T.closest('tr[data-id]')){openCo(x.dataset.id);return}
+  else return;
+  st.page=0;render();
+});
+document.addEventListener('keydown',e=>{const x=e.target.closest&&e.target.closest('tr[data-id]');if(x&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openCo(x.dataset.id)}});
+let qT;$('q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{st.q=e.target.value;st.page=0;render()},200)});
+$('sort').addEventListener('change',e=>{st.sort=e.target.value;st.page=0;renderRows(sel())});
+$('copy').addEventListener('click',async()=>{
+  const L=sel();const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv=['統編,名稱,組織別,設立日期,資本額,行業主題,行業大類,行業,地址,網路狀態,招聘,備註'].concat(L.map(r=>{const t=tags[r.id]||{};return[r.id,r.name,r.org,roc(r.date),r.cap,r.th,r.sec,r.ind,'高雄市'+DIST[r.d]+r.addr,webLabel(t.web),(t.jobs||[]).join('/'),t.note||''].map(q).join(',')})).join('\n');
+  try{await navigator.clipboard.writeText(csv);toast(`已複製 ${fmt(L.length)} 筆，可貼到試算表`)}catch(_){toast('瀏覽器不允許複製')}
+});
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+if(matchMedia('(max-width:900px)').matches)document.querySelectorAll('aside details').forEach((d,i)=>{if(i>2)d.open=false});
+
+try{tags=JSON.parse(localStorage.getItem('lytags')||'{}')}catch(_){tags={}}
+(window.LYDATA?Promise.resolve(window.LYDATA):fetch('data.json').then(r=>r.json())).then(load).catch(()=>{$('insight').textContent='資料載入失敗，請重新整理。'});
+if(window.claude&&claude.use)claude.use('db').then(d=>{if(!d)return;db=d;
+  db.collection('tags').onSnapshot(snap=>{const docs=snap.docs||snap||[];const n={};for(const x of docs){const v=typeof x.data==='function'?x.data():(x.data||x);if(x.id)n[x.id]=v}
+    tags=Object.assign({},tags,n);if(!cur&&R.length)render()},()=>{});
+}).catch(()=>{});
+}
+</script></body></html>

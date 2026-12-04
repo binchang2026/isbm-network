@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020d08">
+<title>ISBM｜人脈與商機立體網絡</title>
+<style>
+/* VOICE: 沿用原版 ISBM 立體網絡：安靜、發光、可以拖著轉。
+   IDEA: 三層橢球粒子殼＝人脈／資源／商機；每個人是一個光點，每條彩色弧線是一個媒合。
+   PICTURE: 原版 canvas 立體粒子網絡為主畫面，右側詳細面板；矩陣與名錄沿用原版表格與卡片語彙。
+   COLOUR and TYPE: 原版深綠底 #020b07、薄荷 #b9edc2、類型色（青／金／紫／粉／綠）；Inter＋Noto Sans TC。
+   LAYOUT: 頂列四個分頁（立體網絡／加入媒合／媒合矩陣／名錄），切換不捲動。 */
+:root{
+ --bg:#020b07;--line:rgba(171,220,185,.17);--text:#e9f1e8;--muted:#a3b7a6;--dim:#7d9682;--mint:#b9edc2;--lime:#8ed69a;
+ --gold:#f3d58b;--cyan:#8bd7d1;--violet:#c1a8f4;--pink:#ee9eac;
+}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% 26%,#0c2417 0,#04120b 38%,#020906 80%);color:var(--text);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.65;min-height:100vh;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.top{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 28px;border-bottom:1px solid var(--line);background:#020a06cc;position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:2px;font-weight:800}
+.brandmark{width:28px;height:28px;border-radius:50%;border:1px solid #b9edc27a;display:grid;place-items:center;color:var(--mint);box-shadow:0 0 18px #8ed69a30}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{color:var(--muted);font-size:13px;text-decoration:none;padding:9px 13px;border-radius:99px;min-height:40px;display:flex;align-items:center;gap:6px}
+.nav a:hover{color:var(--mint)}
+.nav a[aria-current]{background:#c8edc9;color:#102115;font-weight:800;box-shadow:0 0 18px #9cdda64a}
+.nav a b{font-weight:800;color:var(--gold)}.nav a[aria-current] b{color:#3f5a14}
+.view{display:none}.view.on{display:block}
+/* hero network (原版) */
+.hero{position:relative;height:calc(100vh - 62px);min-height:640px;overflow:hidden}
+#network{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#network:active{cursor:grabbing}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#020b07 0%,transparent 28%,transparent 72%,#020b07 100%),linear-gradient(0deg,#020b07 0%,transparent 23%,transparent 82%,#020b07 100%)}
+.hero-head{position:absolute;z-index:2;left:5.5%;top:44px;max-width:430px;pointer-events:none}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--lime);font-weight:800}
+h1{font-size:clamp(28px,4vw,46px);line-height:1.28;letter-spacing:.02em;margin:13px 0 10px;font-weight:650}
+h1 em{font-style:normal;color:#d8f2c9;text-shadow:0 0 22px #9be9a64a}
+.hero-head p{max-width:390px;color:#adc1b0;font-size:13px;margin:0}
+.hint{font-size:11px!important;color:#86a08b!important;margin-top:13px!important}
+.cta{pointer-events:auto;display:inline-block;margin-top:14px;padding:9px 16px;border-radius:99px;background:#c8edc9;color:#102115;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 0 22px #9cdda64a}
+.layer-switch{position:absolute;z-index:3;top:44px;right:5%;display:flex;gap:6px;padding:5px;border:1px solid #c3e9cb33;background:#06160edb;border-radius:999px;backdrop-filter:blur(10px)}
+.layer-switch button{border:0;border-radius:99px;padding:7px 13px;background:transparent;color:#9fb4a2;font-size:11px}
+.layer-switch button.active{background:#c8edc9;color:#102115;font-weight:800;box-shadow:0 0 18px #9cdda64a}
+.thr{position:absolute;z-index:3;top:96px;right:5%;font-size:11px;color:#9cb19f;display:flex;align-items:center;gap:8px}
+.thr input{accent-color:#b9edc2;width:110px}
+.legend{position:absolute;z-index:3;left:5.5%;bottom:42px;display:flex;gap:13px;flex-wrap:wrap;font-size:10px;color:#9cb19f;max-width:560px}
+.legend span{display:flex;align-items:center;gap:6px}.key{width:7px;height:7px;border-radius:50%;box-shadow:0 0 8px currentColor;display:inline-block}
+.stats{position:absolute;z-index:3;right:5%;bottom:38px;display:flex;gap:22px;text-align:right}
+.stat b{display:block;color:#d7f1d2;font-size:21px;font-weight:500;line-height:1.1}.stat span{display:block;font-size:9px;letter-spacing:1px;color:#8ba18f;margin-top:4px}
+.sync{position:absolute;z-index:3;left:50%;bottom:12px;transform:translateX(-50%);font-size:10px;color:#7d9682;letter-spacing:1px;white-space:nowrap}
+.detail{position:fixed;z-index:30;right:5%;top:140px;width:min(350px,92vw);max-height:calc(100vh - 170px);overflow:auto;padding:17px 18px 16px;border:1px solid #c1eacb37;border-radius:14px;background:linear-gradient(145deg,rgba(5,24,14,.94),rgba(4,14,9,.9));box-shadow:0 15px 50px #0008;backdrop-filter:blur(12px);display:none}
+.detail.show{display:block;animation:fade .24s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.detail .close{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;color:#9db39f;background:transparent;font-size:20px}
+.tag{font-size:9px;color:var(--lime);letter-spacing:1.4px}.detail h3{font-size:19px;margin:5px 0 1px;padding-right:30px}.profession{font-size:11px;color:#9db4a2}
+.dl{height:1px;background:var(--line);margin:12px 0}
+.kv{font-size:11px;color:#c3d4c5;margin:6px 0}.kv b{display:block;font-size:9px;letter-spacing:1px;color:var(--lime);font-weight:800}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.chip{font-size:9px;border-radius:99px;padding:2px 7px;background:#b4ecc51c;color:var(--mint);border:1px solid #b4ecc530}.chip.hit{background:#c8edc9;color:#102115;font-weight:800}
+.match{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #bfe2c518;padding:10px 0}.match:hover strong{color:var(--mint)}
+.matchtop{display:flex;align-items:center;justify-content:space-between;gap:8px}.matchtop strong{font-size:12px}
+.pill{font-size:9px;border-radius:99px;padding:3px 7px;background:#b4ecc51c;color:var(--mint);white-space:nowrap}
+.pill.強{background:#f3d58b2b;color:var(--gold)}.pill.弱{color:#9db4a2}
+.match p{font-size:10px;color:#a8bbaa;margin:5px 0 0}
+.idea{font-size:11px;color:#e8dcb5;background:#f3d58b14;border:1px solid #f3d58b33;border-radius:10px;padding:9px 10px;margin-top:10px}
+.foot{font-size:9px;color:#7d9682;margin-top:10px}
+.dbtn{margin-top:8px;margin-right:6px;font-size:10px;border:1px solid var(--line);border-radius:99px;padding:5px 10px;background:#07160e;color:#a6b9a8}
+/* sections */
+.section{max-width:1220px;margin:auto;padding:40px 28px 60px}
+.kicker{font-size:9px;letter-spacing:2.4px;color:var(--lime);font-weight:800}
+h2{font-size:27px;font-weight:600;line-height:1.3;margin:7px 0 9px}
+.desc{font-size:12px;color:var(--muted);max-width:760px;margin:0 0 20px}
+.filterbar{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:14px;font-size:11px;color:#a6b9a8}
+.filterbar button{border:1px solid var(--line);border-radius:99px;padding:6px 11px;background:#07160e;color:#a6b9a8;font-size:11px;min-height:32px}
+.filterbar button.active{background:#c4e9c7;color:#102015;border-color:#c4e9c7;font-weight:800}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px;background:#06140d;max-height:70vh}
+table{border-collapse:collapse;font-size:11px}
+th,td{padding:6px;border-bottom:1px solid #c1e7c411;text-align:center;white-space:nowrap}
+th{background:#0b2014;color:#c7dfc9;font-weight:650;position:sticky;top:0;z-index:1}
+th.v{writing-mode:vertical-rl;height:110px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#091a10;z-index:2;padding:6px 12px}
+th:first-child{background:#0b2014;z-index:3}
+td.c{min-width:32px;height:30px;cursor:pointer;font-weight:700;border-radius:6px}
+td.c:hover{outline:1px solid var(--mint)}
+td.z{color:#2b4532;cursor:default}td.self{background:#0b1d12}
+tr.me td:first-child,th.me{color:var(--gold)}
+/* join */
+.join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.panel{border:1px solid #c1eacb37;border-radius:14px;background:linear-gradient(145deg,rgba(5,24,14,.89),rgba(4,14,9,.8));padding:18px}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.kinds label{position:relative;display:block;text-align:center;border:1px solid var(--line);border-radius:12px;padding:9px 4px;font-size:13px;font-weight:700;cursor:pointer;background:#07160e}
+.kinds label small{display:block;font-weight:400;font-size:10px;color:var(--dim)}
+.kinds input{position:absolute;opacity:0}
+.kinds label:has(input:checked){background:#c8edc9;color:#102115;border-color:#c8edc9}
+.kinds label:has(input:checked) small{color:#3c5a40}
+.kinds label:has(input:focus-visible){outline:2px solid var(--mint)}
+.f{display:block;margin:9px 0}.f span{display:block;font-size:11px;color:var(--muted);margin-bottom:3px}
+.f input,.f select,.f textarea{width:100%;min-height:42px;padding:8px 11px;border-radius:10px;border:1px solid #2c4a35;background:#03100a;font-size:16px}
+.f textarea{min-height:58px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.go{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:#c8edc9;color:#102115;font-weight:800;box-shadow:0 0 22px #9cdda64a}
+.note{font-size:11px;color:var(--dim);margin:8px 0 0}
+.res h3{margin:0 0 4px;font-size:19px}
+.empty{color:var(--dim);text-align:center;padding:60px 10px;font-size:12px}
+.empty i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 12px;background:#d3ffc9;box-shadow:0 0 0 6px #92dd9d33,0 0 30px #92dd9d}
+/* list */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.pc{display:block;text-align:left;padding:15px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(145deg,#10261a,#08150d)}
+.pc:hover{border-color:#b9edc277}
+.pc h4{margin:0;font-size:16px;display:flex;align-items:center;gap:7px}.pc .co{font-size:11px;color:var(--dim)}
+.pc p{margin:6px 0 0;font-size:11px;color:#a9bcae}.pc .tp{font-size:11px;color:var(--mint);margin-top:6px}
+.search{min-height:36px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:#03100a;width:min(280px,100%);font-size:16px}
+.kdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.k-member{background:#b9edc2;box-shadow:0 0 8px #b9edc2}.k-guest{background:#8bd7d1;box-shadow:0 0 8px #8bd7d1}.k-walkin{background:#f3d58b;box-shadow:0 0 8px #f3d58b}
+footer{border-top:1px solid var(--line);padding:16px 28px 24px;text-align:center;color:#7d9682;font-size:10px}
+@media(max-width:800px){
+ .top{padding:8px 14px}.nav a{padding:8px 10px;font-size:12px}
+ .hero{min-height:680px}.hero-head{top:28px;left:20px;max-width:80%}.hero-head p{font-size:11px}
+ .layer-switch{top:auto;bottom:96px;left:14px;right:auto}.thr{top:auto;bottom:136px;left:18px;right:auto}
+ .legend{left:18px;bottom:48px;max-width:70%;gap:8px}.stats{right:18px;bottom:48px;gap:10px}.stat b{font-size:17px}
+ .detail{top:auto;bottom:12px;left:4%;right:4%;width:auto;max-height:55vh}
+ .join{grid-template-columns:minmax(0,1fr)}.section{padding:30px 16px 50px}
+}
+@media(max-width:460px){.stats{display:none}.two{grid-template-columns:minmax(0,1fr)}.layer-switch button{padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.fit{height:calc(100vh - 62px);min-height:560px;padding:18px 28px 16px;max-width:1280px;margin:auto;flex-direction:column;gap:10px}
+.fit.on{display:flex}
+.vh{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.vh h2{font-size:24px;margin:2px 0 0}.vh .desc{margin:0}
+/* join */
+.jgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+.step{display:flex;flex-direction:column;min-height:0}
+.dots{display:flex;gap:6px;margin-bottom:12px}.dots i{flex:1;height:5px;border-radius:9px;background:#163020;transition:background .3s}.dots i.on{background:var(--mint);box-shadow:0 0 10px #b9edc288}
+.stage{flex:1;min-height:0;position:relative}
+.q{display:none}.q.on{display:block;animation:fade .3s}
+.q h3{font-size:22px;margin:4px 0 14px;font-weight:650}
+.q .kinds{grid-template-columns:minmax(0,1fr);gap:10px}.q .kinds label{padding:16px;font-size:17px;text-align:left}.q .kinds label small{display:inline;margin-left:10px;font-size:12px}
+.q textarea{min-height:110px!important}
+.read{font-size:11px;color:var(--muted);min-height:22px;margin-top:4px}.read .chip{margin-left:3px}
+.snav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.ghost{border:1px solid var(--line);border-radius:99px;padding:8px 14px;background:#07160e;color:#a6b9a8;font-size:12px;min-height:40px}
+.err{font-size:11px;color:#f08a9a}
+.side{display:flex;flex-direction:column;min-height:0;padding:14px 16px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);border-radius:99px;padding:7px 14px;background:#07160e;color:#a6b9a8;font-size:12px;min-height:38px}
+.tabs button[aria-selected=true]{background:#c8edc9;color:#102115;font-weight:800}
+.tp{flex:1;min-height:0;display:flex;flex-direction:column}
+.tp[hidden]{display:none}
+.mrows{display:flex;flex-direction:column;gap:6px}
+.mrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#07160e}
+.mrow:hover{border-color:#b9edc277}
+.mrow .s{font-size:20px;font-weight:800;color:var(--mint);text-align:center;line-height:1}.mrow .s small{display:block;font-size:9px;color:var(--dim);font-weight:400}
+.mrow b{font-size:13px}.mrow p{margin:1px 0 0;font-size:11px;color:#94ab98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.kf{display:flex;gap:4px}
+.kf button{border:1px solid var(--line);border-radius:99px;padding:5px 10px;background:#07160e;color:#a6b9a8;font-size:11px}.kf button.active{background:#c4e9c7;color:#102015;font-weight:800}
+.chipsgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px}
+.pc{display:block;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(145deg,#10261a,#08150d);overflow:hidden}
+.pc:hover{border-color:#b9edc277}.pc h4{margin:0;font-size:14px;display:flex;gap:6px;align-items:center}
+.pc .co{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc p{margin:3px 0 0;font-size:10px;color:#a9bcae;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pager{display:flex;justify-content:center;align-items:center;gap:12px;padding-top:8px;font-size:12px;color:var(--muted)}
+/* matrix */
+.mxs{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 0;gap:0;transition:grid-template-columns .45s ease}
+.mxs.split{grid-template-columns:96px minmax(0,1fr);gap:14px}
+.mxw{position:relative;min-height:0;display:flex;flex-direction:column}
+.mxw .table-wrap{flex:1;max-height:none}
+.brief{display:none;min-height:0;overflow:hidden;padding:16px 18px;flex-direction:column}
+.split .brief{display:flex;animation:fade .35s}
+.split .table-wrap{overflow:hidden;border-radius:10px;opacity:.75}
+.split table{font-size:0}.split th{padding:0;height:0}.split th.v{height:6px}.split th:first-child,.split td:first-child{padding:0 2px;width:6px;font-size:0}
+.split td.c,.split td.z,.split td.self{min-width:0;width:5px;height:5px;padding:0;font-size:0;border-radius:1px}
+.split td.c.on{outline:1px solid #fff5c8}.split .kdot{width:4px;height:4px}
+.grow{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:6px;font-size:11px;padding:4px 10px;min-height:28px;white-space:nowrap}
+th.v[data-pid],td.nm{cursor:pointer}th.v[data-pid]:hover,td.nm:hover{color:var(--mint)}
+td.c.on{outline:2px solid #fff5c8;box-shadow:0 0 18px #fff5c8}
+.bwrap{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px;flex:1;min-height:0}
+.bwrap.single{grid-template-columns:minmax(0,1fr)}
+.plist{display:flex;flex-direction:column;gap:6px;min-height:0}
+.plist h3{margin:0;font-size:18px}.plist .sub{font-size:10px;color:var(--dim);margin-bottom:4px}
+.pi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#07160e;font-size:12px}
+.pi small{display:block;font-size:10px;color:var(--dim)}.pi[aria-current]{background:#c8edc9;color:#102115;border-color:#c8edc9}.pi[aria-current] small{color:#3c5a40}
+.bmain{display:flex;flex-direction:column;min-height:0}
+.bt{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.bt h3{font-size:20px;margin:2px 0 0}.bt .sub{font-size:11px;color:var(--dim)}
+.btabs{display:flex;gap:5px;margin:10px 0 10px;flex-wrap:wrap}
+.btabs button{border:1px solid var(--line);border-radius:99px;padding:6px 12px;background:#07160e;color:#a6b9a8;font-size:12px}
+.btabs button[aria-selected=true]{background:#c8edc9;color:#102115;font-weight:800}
+.btabs button.rk-t{border-color:var(--rc);color:var(--rc)}.btabs button.rk-t[aria-selected=true]{background:var(--rc);color:#1a0d10}
+.bpane{flex:1;min-height:0}
+.idea2{font-size:13px;color:#d6e6d6;margin:8px 0 0}
+.rhead{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:center;padding:14px;border-radius:14px;border:1px solid var(--rc);background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 16%,transparent),transparent 70%);box-shadow:0 0 30px color-mix(in srgb,var(--rc) 18%,transparent)}
+.rmeter{position:relative;text-align:center}.rmeter svg{width:100%;display:block}
+.rmeter b{position:absolute;left:0;right:0;top:30%;font-size:34px;color:var(--rc);text-shadow:0 0 18px var(--rc)}
+.rmeter span{font-size:10px;color:var(--muted);letter-spacing:1px}
+.rb{display:grid;grid-template-columns:72px minmax(0,1fr);gap:2px 10px;align-items:center;margin:6px 0}
+.rb span{font-size:11px;font-weight:800;color:#d6e6d6}.rb i{display:block;height:8px;border-radius:9px;background:#13261a;overflow:hidden}
+.rb em{display:block;height:100%;border-radius:9px;animation:grow .7s ease-out}
+@keyframes grow{from{width:0!important}}
+.rb small{grid-column:2;font-size:10px;color:#94ab98;line-height:1.4}
+.fixes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fixes div{border-radius:12px;padding:14px;background:#03100a;border:1px solid #c1e7c41a;font-size:13px;color:#c9dacb}.fixes b{display:block;font-size:10px;color:var(--gold);letter-spacing:1px;margin-bottom:4px}
+.stop{margin-top:10px;border-radius:12px;padding:14px;border:1px dashed #f08a9a;background:#f08a9a14;font-size:13px;color:#f8c6ce}.stop b{display:block;color:#f08a9a;font-size:10px;letter-spacing:1px;margin-bottom:4px}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;height:100%;max-height:260px}
+.ladder>div{border-radius:12px;padding:12px 14px;font-size:13px;border:1px solid #c1e7c42a;background:linear-gradient(180deg,#14301f,#08170e)}
+.ladder>div:nth-child(1){height:45%}.ladder>div:nth-child(2){height:70%}.ladder>div:nth-child(3){height:100%;border-color:#f3d58b88;background:linear-gradient(180deg,#3a3315,#0d170c);box-shadow:0 0 24px #f3d58b22}
+.ladder b{display:block;font-size:10px;letter-spacing:1px;color:var(--lime);margin-bottom:4px}.ladder>div:nth-child(3) b{color:var(--gold)}
+.amb{font-size:11px;color:var(--gold);margin:8px 0 0}
+.xg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.xg div{background:#03100a;border:1px solid #c1e7c41a;border-radius:12px;padding:12px 14px;font-size:13px;color:#c9dacb}
+.xg div b{display:block;font-size:10px;letter-spacing:1px;color:var(--lime);margin-bottom:3px}
+.rk{font-size:11px;font-weight:800;border-radius:99px;padding:3px 10px;white-space:nowrap}.rk.高{background:#f08a9a2b;color:#f6b7c1}.rk.中{background:#f3d58b2b;color:var(--gold)}.rk.低{background:#8ed69a2b;color:var(--mint)}
+.detail .btabs button{padding:5px 9px;font-size:11px}.detail .rhead{grid-template-columns:minmax(0,1fr)}.detail .rmeter{max-width:150px;margin:auto}.detail .fixes,.detail .ladder,.detail .xg{grid-template-columns:minmax(0,1fr)}.detail .ladder>div{height:auto!important}
+@media(max-width:800px){
+ .fit{height:auto;min-height:0;padding:16px}.jgrid{grid-template-columns:minmax(0,1fr)}.side{min-height:420px}
+ .mxs,.mxs.split{display:flex;flex-direction:column;gap:10px}.mxw .table-wrap{max-height:60vh}.split .mxw{height:70px}
+ .bwrap{grid-template-columns:minmax(0,1fr)}.plist{flex-direction:row;overflow-x:auto}.plist h3,.plist .sub{display:none}.pi{flex:none}
+ .rhead,.fixes,.xg,.ladder{grid-template-columns:minmax(0,1fr)}.rmeter{max-width:160px;margin:auto}.ladder{max-height:none}.ladder>div{height:auto!important}
+ .chipsgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+.tgrid{flex:1;min-height:0;display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px}
+.tlist{display:flex;flex-direction:column;min-height:0;gap:8px}
+.seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:99px;background:#06160e}
+.seg button{flex:1;border:0;border-radius:99px;padding:7px 8px;background:transparent;color:#9fb4a2;font-size:12px}
+.seg button[aria-pressed=true]{background:#c8edc9;color:#102115;font-weight:800}.seg b{font-weight:800}
+.titems{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
+.ti{text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:#07160e;font-size:13px}
+.ti small{display:block;font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti[aria-current]{background:linear-gradient(135deg,#c8edc9,#9fdcaa);color:#102115;border-color:#c8edc9}.ti[aria-current] small{color:#36583d}
+.tpanel{display:flex;flex-direction:column;min-height:0;padding:16px 20px}
+.thead h3{font-size:24px;margin:2px 0 0}.thead .cust{font-size:13px;color:#d6e6d6}.thead .cust b{color:var(--gold)}
+.journey{position:relative;display:grid;gap:10px;padding-top:34px;height:100%;align-content:start}
+.journey:before{content:"";position:absolute;left:6%;right:6%;top:15px;height:2px;background:linear-gradient(90deg,#8ed69a,#f3d58b)}
+.journey .runner{position:absolute;top:8px;width:16px;height:16px;border-radius:50%;background:#fff5c8;box-shadow:0 0 18px #f3d58b;animation:run 6s linear infinite}
+@keyframes run{from{left:5%}to{left:93%}}
+.stn{position:relative;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,#10261a,#07140d)}
+.stn:before{content:"";position:absolute;top:-25px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#020b07;border:3px solid #b9edc2}
+.stn:hover{border-color:#b9edc277}.stn .st{font-size:10px;letter-spacing:1px;color:var(--lime);font-weight:800}.stn b{display:block;font-size:15px;margin:3px 0}.stn p{margin:0;font-size:12px;color:#a9bcae}
+.trow{display:grid;grid-template-columns:minmax(0,1.3fr) 24px minmax(0,1fr);gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:#03100a;border:1px solid #c1e7c41a;margin-bottom:8px;font-size:14px}
+.trow .say{font-family:"Noto Sans TC";color:#fff5c8}.trow i{color:var(--gold);font-style:normal;text-align:center}.trow b{color:var(--mint)}
+.gaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gap{padding:14px;border-radius:12px;border:1px dashed #f3d58b88;background:#f3d58b0d}.gap b{display:block;font-size:16px;color:var(--gold)}.gap p{margin:6px 0 0;font-size:12px;color:#c9dacb}
+.big2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.big2 div{padding:16px;border-radius:14px;font-size:14px;color:#d6e6d6;background:#03100a;border:1px solid #c1e7c41a}
+.big2 div:last-child{border-color:#f3d58b88;background:linear-gradient(160deg,#3a3315,#0d170c)}
+.big2 b{display:block;font-size:10px;letter-spacing:1.5px;color:var(--lime);margin-bottom:6px}.big2 div:last-child b{color:var(--gold)}
+.hid{margin:8px 0 0;padding:9px 12px;border-radius:10px;background:#fff5c80f;border:1px solid #fff5c844;font-size:12px;color:#f3ead0}.hid b{color:#fff5c8}
+.fitteam{margin-top:8px;font-size:12px;color:#d6e6d6}.fitteam a{color:var(--gold);text-decoration:none;font-weight:800}
+td.c.hidc{background:#fff5c81a;color:#fff5c8;border:1px solid #fff5c866;font-size:12px}
+.split td.c.hidc{background:#fff5c8}
+@media(max-width:800px){.tgrid{grid-template-columns:minmax(0,1fr)}.titems{flex-direction:row;overflow-x:auto}.ti{flex:none;max-width:200px}.journey{grid-template-columns:minmax(0,1fr)!important;padding-top:0}.journey:before,.journey .runner,.stn:before{display:none}.gaps,.big2,.trow{grid-template-columns:minmax(0,1fr)}.trow i{display:none}}
+.modesw{display:flex;gap:2px;padding:3px;border:1px solid rgba(185,237,194,.3);border-radius:99px;background:#04120b;font-size:12px}.modesw a{margin:0;border:0;padding:6px 12px;border-radius:99px;color:#a3b7a6;text-decoration:none;white-space:nowrap}.modesw a.on{background:#ffd84a;color:#231b00;font-weight:800}</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><span class="brandmark">✦</span> ISBM · OPPORTUNITY NETWORK</div><div class="modesw" role="navigation" aria-label="切換"><a href="index.html" class="on">媒合網站</a><a href="deck.html" class="">簡報</a></div>
+ <nav class="nav">
+  <a href="#network" data-v="network">立體網絡 <b id="cN">16</b></a>
+  <a href="#join" data-v="join">加入媒合</a>
+  <a href="#matrix" data-v="matrix">媒合矩陣</a>
+  <a href="#team" data-v="team">Power Team</a>
+ </nav>
+</header>
+
+<section class="view hero" id="v-network">
+ <canvas id="network" aria-label="會員與潛在媒合關係的立體粒子網絡"></canvas>
+ <div class="hero-head">
+  <div class="eyebrow">PEOPLE · RESOURCES · OPPORTUNITIES</div>
+  <h1>讓人與人之間的連結，<br><em>長出新的商機。</em></h1>
+  <p>每一個光點代表一個人，每一條發光連線代表一種可能的合作。會員、受邀來賓、第一次來的朋友，都能把自己放進這張網。</p>
+  <p class="hint">拖曳旋轉網絡・點選人物節點查看媒合關係</p>
+  <a class="cta" href="#join">把我放進網絡 →</a>
+ </div>
+ <div class="layer-switch" aria-label="網絡顯示層">
+  <button class="active" data-layer="all">整體網絡</button><button data-layer="people">人脈層</button><button data-layer="resources">資源層</button><button data-layer="matches">商機層</button>
+ </div>
+ <label class="thr">連線門檻 ≥ <b id="thV">4</b> 分 <input type="range" id="th" min="2" max="8" value="4"></label>
+ <div class="legend">
+  <span><i class="key" style="color:#b9edc2;background:#b9edc2"></i>參與者</span>
+  <span><i class="key" style="color:#8bd7d1;background:#8bd7d1"></i>通路／銷售</span>
+  <span><i class="key" style="color:#f3d58b;background:#f3d58b"></i>顧問／專案</span>
+  <span><i class="key" style="color:#c1a8f4;background:#c1a8f4"></i>課程／活動</span>
+  <span><i class="key" style="color:#ee9eac;background:#ee9eac"></i>內容／行銷</span>
+  <span><i class="key" style="color:#8ed69a;background:#8ed69a"></i>產品／服務</span>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="sP">17</b><span>參與者</span></div>
+  <div class="stat"><b id="sM">51</b><span>潛在媒合組合</span></div>
+  <div class="stat"><b id="sS">11</b><span>強連結</span></div>
+ </div>
+ <div class="sync" id="st">連線中…</div>
+</section>
+
+<section class="view fit" id="v-join">
+ <div class="vh"><div><div class="kicker">JOIN THE NETWORK</div><h2>把自己放進網絡，馬上看到該先認識誰</h2></div><p class="desc">會員、受邀來賓、自來客都能填，一次一題，約 1 分鐘。</p></div>
+ <div class="jgrid">
+  <form class="panel step" id="fm" autocomplete="off" novalidate>
+   <div class="dots" id="dots"></div>
+   <div class="stage" id="stage">
+    <div class="q" data-s="0"><h3>你是哪一種身分？</h3>
+     <div class="kinds" role="radiogroup" aria-label="身分">
+      <label><input type="radio" name="kind" value="member">會員<small>含未來會員</small></label>
+      <label><input type="radio" name="kind" value="guest">受邀來賓<small>朋友邀請</small></label>
+      <label><input type="radio" name="kind" value="walkin">自來客<small>第一次來</small></label>
+     </div></div>
+    <div class="q" data-s="1"><h3>先認識你</h3>
+     <div class="two"><label class="f"><span>姓名 *</span><input name="name" maxlength="20" data-req></label><label class="f"><span>公司</span><input name="co" maxlength="40"></label></div>
+     <div class="two"><label class="f"><span>產業別 *</span><input name="ind" maxlength="30" placeholder="例：網站架設、健身" data-req></label>
+      <label class="f"><span>我現在是</span><select name="role"><option value="owner">企業主／創業者</option><option value="pro">專業工作者</option><option value="seeker">正在找工作或轉職</option><option value="other">其他</option></select></label></div></div>
+    <div class="q" data-s="2"><h3>你最能幫客戶解決什麼問題？</h3><label class="f"><textarea name="solve" maxlength="160" data-req placeholder="例：舒緩肩頸酸痛、提供技能培訓"></textarea></label><div class="read" data-for="solve"></div></div>
+    <div class="q" data-s="3"><h3>你現在最想認識哪一種人？</h3><label class="f"><textarea name="want" maxlength="120" data-req placeholder="例：30 人以上的企業老闆、室內設計師"></textarea></label><div class="read" data-for="want"></div></div>
+    <div class="q" data-s="4"><h3>你可以分享什麼具體資源？</h3><label class="f"><textarea name="share" maxlength="120" placeholder="例：工班、講師平台、通路"></textarea></label>
+     <label class="f" id="proxyRow" hidden><span><input type="checkbox" name="proxy" style="width:auto;min-height:0"> 代為登錄（替別人登錄）</span></label>
+     <p class="note" id="pubNote">請勿填電話、Email 等私人聯絡方式；引薦由 ISBM 窗口安排。</p></div>
+   </div>
+   <div class="snav"><button type="button" class="ghost" id="sPrev">‹ 上一題</button><span class="err" id="sErr"></span><button type="button" class="go" id="sNext">下一題 ›</button></div>
+  </form>
+  <div class="panel side">
+   <div class="tabs" role="tablist"><button role="tab" data-t="mine" aria-selected="true">我的媒合</button><button role="tab" data-t="dir" aria-selected="false">網絡裡的人 <b id="dirN">16</b></button></div>
+   <div class="tp" id="t-mine"><div class="empty"><i></i>答完左邊 5 題，你的媒合會出現在這裡。<br>也可以先看「網絡裡的人」。</div></div>
+   <div class="tp" id="t-dir" hidden>
+    <div class="dbar"><input class="search" id="q" type="search" placeholder="搜尋姓名、產業、需求…" aria-label="搜尋"><span class="kf"><button class="active" data-k="all">全部</button><button data-k="member">會員</button><button data-k="guest">來賓</button><button data-k="walkin">自來客</button></span></div>
+    <div class="chipsgrid" id="cards"></div>
+    <div class="pager"><button class="ghost" id="pgP" aria-label="上一頁">‹</button><span id="pgT">1／1</span><button class="ghost" id="pgN" aria-label="下一頁">›</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="view fit" id="v-matrix">
+ <div class="vh"><div><div class="kicker">MATCH MATRIX</div><h2>誰的需求，被誰的資源接住</h2></div>
+  <div class="filterbar"><button class="active" id="mDir">單向：需求 → 提供</button><button id="mBoth">雙向總分</button><label><input type="checkbox" id="mForm"> 只看已填表</label></div></div>
+ <p class="desc" id="mHint"><b style="color:#fff5c8">✦</b>＝非直觀媒合。點<b style="color:var(--mint)">一格</b>看一組媒合；點<b style="color:var(--mint)">人名</b>看他的全部媒合。橫列＝想找人的一方，直欄＝能提供的一方。</p>
+ <div class="mxs" id="mxs"><div class="mxw"><button class="ghost grow" id="mxGrow" hidden>⤢ 矩陣</button><div class="table-wrap" id="mx"></div></div><div class="panel brief" id="mxBrief"></div></div>
+</section>
+<section class="view fit" id="v-team">
+ <div class="vh"><div><div class="kicker">POWER TEAM · HIDDEN MATCHES</div><h2>同一群客戶，一起服務、互相轉介</h2></div><p class="desc">Power Team＝服務同一群客戶、出現在不同時間點的人。非直觀媒合＝表面不相關，但客戶或資源接得上。</p></div>
+ <div class="tgrid">
+  <div class="tlist"><div class="seg"><button data-g="team" aria-pressed="true">Power Team <b>6</b></button><button data-g="hid" aria-pressed="false">非直觀媒合 <b>10</b></button></div><div id="tItems" class="titems"></div></div>
+  <div class="panel tpanel" id="tPanel"></div>
+ </div>
+</section>
+<aside class="detail" id="detail" role="dialog" aria-label="詳細"><button class="close" id="dx" aria-label="關閉">×</button><div id="dc"></div></aside>
+
+<script>
+/* ISBM 媒合資料＋引擎（媒合站與簡報共用） */
+const TAGS={
+ "培訓":{w:3,k:/培訓|課程|講師|教練|教學|師資|訓練/},
+ "帶人":{w:3,k:/主管|帶人|領導|團隊|組織|擴編|轉型|卡點/},
+ "溝通":{w:3,k:/溝通|關係|衝突|天賦|自我成長|心理/},
+ "人資":{w:3,k:/人資|HR|勞資|招募|徵才|流失|員工/},
+ "職涯":{w:3,k:/換跑道|職場|轉職|求職|年輕人|卡關|就業|工作機會/},
+ "行銷":{w:3,k:/行銷|SEO|網站|曝光|廣告|品牌|網路|社群/},
+ "活動":{w:3,k:/活動|策展|市集|展覽|公益|快閃/},
+ "健康":{w:3,k:/健康|運動|健身|按摩|調理|經絡|SPA|保健|睡眠|肌力|酸痛|低鹽|跑步/},
+ "空間":{w:3,k:/傢俱|家具|傢飾|設計師|室內|工班|建商|裝潢|包租|代管|房屋|不動產/},
+ "通路":{w:3,k:/零售|批發|百貨|通路|銷售|變現|團購|電商/},
+ "財會":{w:3,k:/會計|資產|財務|稅|理財|保險/},
+ "顧問":{w:3,k:/顧問|管顧|陪跑|標案|政府|諮詢/},
+ "內容":{w:3,k:/拍攝|影像|出版|內容|短影音|文創/},
+ "餐飲":{w:3,k:/餐|便當|食品|飲料|料理/},
+ "企業主":{w:1,k:/老闆|企業主|創業主|領袖|負責人|董事|30人/},
+ "人脈":{w:1,k:/人脈|商會|跨縣市|牧者|教會|社團/}
+};
+const KIND={member:"會員／未來會員",guest:"受邀來賓",walkin:"自來客"};
+/* src: form＝表單填寫；list＝活動名單（需求為推測） */
+const BASE=[
+ {id:"p01",name:"邱家潔",co:"幸福顧問安妮",ind:"培訓教練",solve:"雙重角色的關係衝突（家族或好友合夥）、領導者重複出現的卡點（如主管、員工一直流失）",want:"擴編或轉型的組織領袖主管",share:"出版社、培訓師資、教會牧者、商會專業跨縣市人脈",kind:"member",src:"form",off:["培訓","帶人","溝通","人資","內容","人脈","企業主"],wants:["企業主","帶人"]},
+ {id:"p02",name:"陳智超",co:"安諾瓦國際",ind:"批發零售",solve:"解決生存問題、快速變現",want:"想換跑道的年輕人",share:"給予工作機會",kind:"member",src:"form",off:["職涯","通路","企業主"],wants:["職涯"]},
+ {id:"p03",name:"黃竟倫",co:"PJ聯盟",ind:"健身產業",solve:"運動、跑步肌力訓練",want:"活動行銷公司、運動教練",share:"兒少公益活動管道",kind:"member",src:"form",off:["健康","活動","企業主"],wants:["活動","行銷","健康"]},
+ {id:"p04",name:"邱家正",co:"先知蜂永續文創",ind:"教育文創",solve:"認識自己的天賦、自我成長與溝通",want:"創業主",share:"商業資源與人脈",kind:"member",src:"form",off:["溝通","培訓","內容","人脈","企業主"],wants:["企業主"]},
+ {id:"p05",name:"周信廷",co:"兩周之間國際顧問",ind:"講師顧問",solve:"團隊溝通／主管帶人／個人職場卡關",want:"管顧公司／人資／工作卡關個人",share:"實體課程／人生畫布／顧問陪跑／百貨零售經驗",kind:"member",src:"form",off:["溝通","帶人","職涯","培訓","顧問","通路","企業主"],wants:["顧問","人資","職涯"]},
+ {id:"p06",name:"陳柜澔",co:"沃納傢飾",ind:"傢俱",solve:"尋找到想要的傢俱",want:"設計師、喜歡設計傢俱的人",share:"工班、設計師、建商",kind:"member",src:"form",off:["空間","企業主"],wants:["空間"]},
+ {id:"p07",name:"黃建豪 Sam",co:"齊飛管顧顧問",ind:"網站架設、整合行銷",solve:"網站架設、SEO",want:"企業顧問、勞資顧問、會計師、室內設計師",share:"網站架設、免費網路行銷健檢",kind:"member",src:"form",off:["行銷","顧問","企業主"],wants:["顧問","人資","財會","空間"]},
+ {id:"p08",name:"許雅雯",co:"喜樂經絡調理",ind:"按摩產業",solve:"舒緩肩頸酸痛、偏頭痛，促進睡眠品質；提供技能培訓和就業平台",want:"30 人以上的企業老闆",share:"技能培訓、講師平台串聯",kind:"member",src:"form",off:["健康","培訓","職涯","企業主"],wants:["企業主"]},
+ {id:"p10",name:"邱憲修",co:"康源行",ind:"健保健品",solve:"保健品",want:"（未填表）",share:"",kind:"guest",src:"list",off:["健康","企業主"],wants:["通路","健康"]},
+ {id:"p11",name:"陳（策展人）",co:"",ind:"策展",solve:"策展企劃、主題市集",want:"（未填表）",share:"",kind:"guest",src:"list",off:["活動","內容"],wants:["通路","內容"]},
+ {id:"p12",name:"林（百貨通路）",co:"",ind:"百貨通路",solve:"百貨通路",want:"（未填表）",share:"",kind:"guest",src:"list",off:["通路","活動"],wants:["活動","餐飲"]},
+ {id:"p13",name:"文彬",co:"",ind:"資產管理",solve:"資產管理",want:"（未填表）",share:"",kind:"guest",src:"list",off:["財會"],wants:["空間"]},
+ {id:"p14",name:"未具名（便當）",co:"",ind:"日式便當、低鹽",solve:"日式低鹽便當",want:"（未填表）",share:"",kind:"guest",src:"list",off:["餐飲","健康"],wants:["企業主","健康"]},
+ {id:"p15",name:"未具名（拍攝）",co:"",ind:"拍攝",solve:"影像拍攝",want:"（未填表）",share:"",kind:"guest",src:"list",off:["內容"],wants:["活動","行銷"]},
+ {id:"p16",name:"未具名（包租代管）",co:"",ind:"包租代管",solve:"包租代管",want:"（未填表）",share:"",kind:"guest",src:"list",off:["空間"],wants:["空間","財會"]},
+ {id:"p17",name:"誠光（標案顧問）",co:"誠光",ind:"標案顧問",solve:"標案顧問",want:"（未填表）",share:"",kind:"guest",src:"list",off:["顧問"],wants:["活動","顧問"]}
+];
+/* 人工判讀的合作點子（雙方 id 依字母排序） */
+const IDEAS={
+ "p02|p05":"職涯陪跑 × 工作機會：信廷陪跑卡關的人，智超提供實際職缺，做成「換跑道快速通道」。",
+ "p02|p08":"技能培訓 × 就業：雅雯的培訓學員結業後，可接到智超的工作機會。",
+ "p05|p07":"顧問互相轉介：Sam 想認識企業顧問，信廷是顧問也想認識管顧，可組小型顧問聯盟，網站由 Sam 支援。",
+ "p06|p07":"Sam 想認識設計師，柜澔手上有設計師、工班與建商；傢俱作品集網站＋設計師轉介。",
+ "p01|p05":"同樣處理主管帶人與溝通：合開「主管卡關」課程，家潔帶出版社與師資資源。",
+ "p01|p08":"共同客群：都想認識企業老闆，可合推「主管培訓＋員工肩頸調理」企業健康方案。",
+ "p03|p08":"運動 × 經絡調理：跑步肌力訓練搭配運動後恢復，做企業健康日或社群跑團套組。",
+ "p03|p11":"竟倫想找活動行銷，策展人可把兒少公益運動做成主題活動。",
+ "p01|p04":"天賦探索 × 關係衝突：合辦家族企業／合夥人工作坊。",
+ "p04|p08":"共同客群：都想認識創業主與老闆，可互相引薦或聯合講座。",
+ "p02|p12":"商品與百貨通路：確認產品定位、供貨能力與通路採購意願。",
+ "p06|p16":"傢俱配置 × 包租代管：租屋物件家具配置與採購。",
+ "p11|p12":"策展 × 百貨：快閃展售、主題市集。",
+ "p13|p16":"資產管理 × 包租代管：物業管理顧問服務整合（責任與法規風險高）。",
+ "p03|p14":"低鹽便當 × 運動健康：課程或活動搭配餐盒、團購。",
+ "p11|p15":"拍攝支援策展與活動內容：活動攝影、短影音。",
+ "p11|p17":"標案顧問 × 策展：活動型標案合作（需確認資格與分工）。",
+ "p07|p13":"Sam 想認識會計／財務背景的人，文彬做資產管理，可互相轉介企業客戶。"
+};
+
+/* 各類型媒合的初步規劃：投入、時程、商模、規模、風險、風險原因 */
+const PLAY={
+ "培訓":["課綱、講師與各自客群名單；雙方各投入 2–4 小時規劃","1–2 個月辦第一場","聯合課程、企業內訓分潤","低至中：先辦 1 場小班驗證報名","中","需確認受眾、專業邊界與付費意願。"],
+ "帶人":["主管案例與診斷工具；雙方各 2–4 小時對談","1–2 個月","主管工作坊、顧問陪跑","中：企業內訓單價較高","中","需確認企業窗口與決策者是否願意付費。"],
+ "溝通":["各自的方法與工具，合辦一場體驗","2–4 週","講座、工作坊","低：先累積口碑","低","主題相近，需分清各自角色，避免重疊。"],
+ "人資":["人資或勞資案例、企業名單","1–2 個月","互相轉介、顧問聯合提案","中","中","需確認轉介分潤與保密責任。"],
+ "職涯":["職缺或培訓名額、候選人名單","2–4 週","人才轉介、培訓後就業","低至中：以成功媒合人數計","中","需確認候選人素質與雙方期待的落差。"],
+ "行銷":["商品方提供 3–5 項商品資料與照片；行銷方投入 1–2 週整理內容與頁面","2–4 週初步曝光","網站建置、內容行銷服務","低至中：先測 1 個頁面的詢問轉換，不預估營收","中","曝光效果受內容、競爭與平台演算法影響，不能保證被 AI 推薦。"],
+ "活動":["場地或客群、活動企劃與執行人力","1–2 個月","聯合活動、門票或贊助分潤","中","中","需確認檔期、場租、抽成與執行成本。"],
+ "健康":["體驗服務或產品、各自會員名單","1–2 個月","體驗套組、會員互惠、企業健康日","低至中","中","需確認產品適配性、法規宣稱與客群重疊。"],
+ "空間":["物件、設計案或工班資源；先選 1 個案子試做","1–2 個月","互相轉介、配置與採購服務費","中：單案金額較高","中","需確認品項成本、配送安裝與責任歸屬。"],
+ "通路":["商品樣品、批發價與供貨條件；通路方提供上架規格及採購窗口，約 2–6 週洽談","1–3 個月確認通路","批發供貨／寄售／通路上架","中：若通路接受，可形成持續訂單；金額依採購量報價","中","需確認商品定位、毛利、供貨穩定度及通路抽成。"],
+ "財會":["財務或資產案例、客戶轉介","1–2 個月","互相轉介、聯合諮詢","中","高","涉及資金與法規，需釐清委託責任。"],
+ "顧問":["各自專長清單與案例；雙方各 2 小時對齊","2–4 週","顧問互相轉介、聯合提案","中","中","需約定轉介分潤與客戶歸屬。"],
+ "內容":["拍攝或內容素材、作品集與報價","2–4 週","內容專案、活動攝影、短影音","低","低","需確認風格、報價、交付規格與檔期。"],
+ "餐飲":["餐點樣品、供餐量與價格","1–2 個月","企業餐盒、活動搭餐、團購","低至中","中","需驗證餐點成本、供餐能力與營養資訊。"],
+ "弱":["雙方各投入 2–4 小時訪談；先找共同客群或活動場景，不先開發產品","1–2 個月驗證","聯合體驗活動／異業導流（需先確認客群交集）","低：先以 1 場小型測試，營收待驗證","高","目前專業關聯弱，缺乏共同客群與明確需求，可能只有表面連結。"]
+};
+const RISK={"p13|p16":["高","需釐清服務範圍、委託責任、資金與法規風險。"],"p11|p17":["高","需確認標案資格、履約能力、分工與付款條件。"]};
+function explain(r){
+ const tags=r.ab.t.concat(r.ba.t,r.shared).filter(x=>PLAY[x]);
+ const main=(r.hidden&&r.hidden.main)||tags[0]||"弱",P=PLAY[main],key=[r.a.id,r.b.id].sort().join("|"),ov=RISK[key];
+ const idea=r.idea||(main==="弱"?`${r.a.name}與${r.b.name}的專業目前看不出直接互補，先確認是否有共同客群或活動場景，再決定是否值得媒合。`:
+  `${r.ab.t.length?r.a.name+"想找「"+r.ab.t.join("、")+"」，"+r.b.name+"（"+r.b.ind+"）能提供":r.b.name+"想找「"+r.ba.t.join("、")+"」，"+r.a.name+"（"+r.a.ind+"）能提供"}；先約一次訪談確認需求。`);
+ return{main,idea,res:P[0],time:P[1],model:P[2],scale:P[3],risk:ov?ov[0]:P[4],why:ov?ov[1]:P[5]};
+}
+
+/* 風險拆解：[執行負擔, 法規責任, 金流分潤]（1 低 → 5 高）＋說明 */
+const RDIM={
+ "培訓":[3,2,3,"要排課、招生","注意專業邊界（如心理、醫療）","報名費怎麼分帳要先講好"],
+ "帶人":[3,1,3,"企業決策流程長","低","內訓費與陪跑費如何拆"],
+ "溝通":[2,1,2,"一場講座即可開始","低","收入小，分帳簡單"],
+ "人資":[2,3,3,"需要企業窗口配合","勞資資料保密","轉介費與客戶歸屬"],
+ "職涯":[2,2,3,"要追蹤候選人到職","個資與勞動條件要清楚","成功費何時算、留任多久才算"],
+ "行銷":[3,2,3,"需持續產出內容","廣告用語與平台規範","成效不保證，費用要分段"],
+ "活動":[4,3,3,"場地、人力、檔期都要協調","場地、保險、公共安全","場租抽成與虧損誰承擔"],
+ "健康":[3,4,2,"需要體驗場地與人員","不得做療效宣稱","互惠為主，金流單純"],
+ "空間":[4,3,4,"丈量、配送、安裝流程長","施工與交屋責任","單案金額大，付款節點要定"],
+ "通路":[4,2,4,"供貨、備貨、上架流程長","商品標示與退換貨","通路抽成、帳期、退貨成本"],
+ "財會":[2,5,4,"需要專業資格","資金與委託責任最重","涉及客戶資產，費用與責任要寫清楚"],
+ "顧問":[2,2,4,"顧問彼此專長要對齊","合約與保密","客戶歸屬與轉介分潤最容易吵"],
+ "內容":[2,2,2,"按檔期執行即可","肖像權與著作權","報價清楚就單純"],
+ "餐飲":[4,4,3,"每日備餐、配送","食安與營養標示","餐費、運費與最低訂量"],
+ "弱":[3,2,3,"還沒有明確的共同任務","低","還沒有收入模式"]
+};
+/* 野心路線：[試水溫, 固定合作, 野心版, 野心規模想像] */
+const AMB={
+ "培訓":["合辦 1 場 20 人小班","每季固定開課，互相導流學員","做成 ISBM 跨分會巡迴課程，再授權給其他分會","一年 8–12 場、每場 20–40 人"],
+ "帶人":["為 1 家企業做主管診斷","包裝成 3 個月主管陪跑方案","建立「接班主管養成」品牌，進入企業年度內訓採購","以年度內訓合約數計"],
+ "溝通":["合辦 1 場體驗講座","每月固定講座＋工作坊","成為 ISBM 新會員必修工作坊","每位新會員都經過一次"],
+ "人資":["互轉 1 個企業客戶","建立固定轉介清單與分潤","組成「企業顧問聯盟」對外聯合提案","以聯盟成交的顧問案計"],
+ "職涯":["轉介 1 位候選人並追蹤 30 天","每月一梯「換跑道快速通道」","做成 ISBM 人才庫，跨分會招募，收媒合成功費","以每月穩定媒合人數計"],
+ "行銷":["做 1 個頁面或 1 支內容，量詢問數","每月內容與曝光代營運","變成 ISBM 會員共用的 AI 曝光方案（團購價）","以會員訂閱數計"],
+ "活動":["合辦 1 場小型活動","每季固定主題活動","發展成年度品牌活動，招商贊助","贊助＋門票收入"],
+ "健康":["做 1 組體驗套組測反應","會員互惠＋企業健康日","打包成「企業員工健康方案」賣給 30 人以上企業","以簽約企業數計"],
+ "空間":["一起完成 1 個案子","固定配置與轉介合作","推出「租屋／商空一站式配置」套裝","以每月成交案數計"],
+ "通路":["1 款商品試上架或寄售","固定供貨與檔期","建立 ISBM 會員商品聯合通路／快閃櫃","以多品牌聯合銷售額計"],
+ "財會":["互轉 1 個客戶","固定聯合諮詢日","形成「資產規劃＋管理」一條龍服務","以委託資產規模計"],
+ "顧問":["互轉 1 個案子","建立顧問轉介清單與分潤","組成 ISBM 顧問團，承接更大的專案或標案","以聯合專案金額計"],
+ "內容":["拍 1 場活動或 1 支短影音","固定活動攝影合作","成為 ISBM 會員共用的內容工作室","以每月內容專案數計"],
+ "餐飲":["1 場活動搭餐","固定企業餐盒","發展成健康餐盒企業訂閱","以每日供餐量計"],
+ "弱":["先約 30 分鐘了解彼此客群","若找到交集，辦 1 場小型體驗","交集成立才談共同產品","待驗證"]
+};
+const FIX={"需求確定度":"先用表單或 30 分鐘訪談，確認雙方真的有這個需求","互補強度":"先找共同客群，再談怎麼合作","執行負擔":"指定一位負責人，定下第一個日期"};
+function brief(r){
+ const x=explain(r),D=RDIM[x.main]||RDIM["弱"],A=(r.hidden&&r.hidden.amb)||AMB[x.main]||AMB["弱"];
+ const guess=r.a.src==="list"||r.b.src==="list";
+ let need=guess?4:2;if(r.ab.s>0&&r.ba.s>0)need-=1;if(r.hidden)need=Math.max(need,3);
+ const comp=r.hidden?2:r.total>=7?1:r.total>=4?3:5;
+ const dims=[["需求確定度",need,guess?"有一方未填表，需求是推測的":(r.ab.s&&r.ba.s?"雙方都說出需要對方":"只有單向需求")],["互補強度",comp,r.hidden?"表面不相關，但服務的是同一群客戶":r.total>=7?"雙向都對得上":r.total>=4?"有交集，但不是雙向剛好":"關聯弱，可能只是表面連結"],["執行負擔",D[0],D[3]],["法規責任",D[1],D[4]],["金流分潤",D[2],D[5]]];
+ const avg=dims.reduce((n,d)=>n+d[1],0)/dims.length;
+ let level=avg>=3.3?"高":avg>=2.4?"中":"低";
+ const key=[r.a.id,r.b.id].sort().join("|");if(RISK[key])level="高";
+ const top=dims.slice().sort((p,q)=>q[1]-p[1]).slice(0,2).map(d=>[d[0],FIX[d[0]]||(d[0]==="法規責任"?"先查清楚："+D[4]:"簽一頁合作備忘，寫下"+D[5].replace(/。$/,""))]);
+ return Object.assign(x,{hid:r.hidden?r.hidden.why:"",risk:level,score:Math.round(avg*20),dims,fixes:top,stop:`${x.time}內做不到「${A[0]}」，就停損，改找下一位。`,amb:A});
+}
+
+/* 非直觀媒合：表面不相關，但客戶、時間點或資源接得上（人工判讀） */
+const HIDDEN={
+ "p01|p13":{main:"財會",why:"一個談關係、一個管資產，看起來無關；但家族資產傳承最常卡住的不是錢，是家人之間的關係。",idea:"「家族傳承雙師」：文彬負責資產規劃，家潔處理家族成員與合夥人之間的衝突，一起陪家族企業走完接班。",amb:["文彬挑 1 個卡在家人意見不合的客戶，請家潔陪談 1 次","包裝成「傳承前健檢」：資產盤點＋家族關係訪談","做成 ISBM 招牌的家族接班方案，再拉律師、會計師進來","高單價：一案就是長期顧問關係"]},
+ "p14|p16":{main:"空間",why:"便當和租屋看起來無關；但房東最怕租給長者，怕的是「沒人照應」。",idea:"「銀髮安心租」：代管物件搭配低鹽便當送餐與每日關懷，讓房東敢租給長者，空房更快租出去。",amb:["挑 1 間空房，試推「附送餐」的長者租約","代管物件固定合作送餐，送餐員順便回報異狀","做成銀髮友善租屋品牌，再接經絡調理、長照資源","以代管戶數 × 每月餐數計"]},
+ "p08|p17":{main:"顧問",why:"按摩店和標案顧問沒有交集；但雅雯有「技能培訓＋就業平台」，正是政府職訓與長照計畫在找的執行單位。",idea:"誠光協助雅雯把技能培訓包裝成職訓或長照相關標案，從自費學員變成有政府預算的班。",amb:["誠光幫雅雯查 1 個符合資格的職訓或長照計畫","寫 1 份計畫書試投","每年固定承接職訓班，培訓後直接媒合就業","以每年承接的計畫金額計"]},
+ "p03|p17":{main:"活動",why:"竟倫做兒少公益跑步，誠光做標案；公益常靠自掏腰包，但學校、教育局、體育單位每年都有兒少運動預算。",idea:"把兒少公益跑步變成可投標的運動推廣計畫，讓公益活動有穩定經費。",amb:["誠光找出 1 個兒少運動相關計畫","竟倫用現有公益活動當實績試投","固定承接學校或區域的兒少運動課","以每年承接場次計"]},
+ "p05|p12":{main:"帶人",why:"一個講溝通、一個是百貨通路；但百貨櫃位最大的痛是人員一直流失，而信廷剛好有百貨零售經驗又會教主管帶人。",idea:"信廷為百貨櫃位的店長做「留人帶人」培訓，林引薦櫃位品牌窗口。",amb:["林介紹 1 個櫃位品牌，信廷做 1 場店長工作坊","每季一梯櫃位店長培訓","變成百貨通路的固定合作講師，跨館複製","以合作櫃位品牌數計"]},
+ "p06|p08":{main:"健康",why:"傢俱和經絡調理不同行；但肩頸酸痛、睡不好，有一半跟床、枕頭、椅子有關。",idea:"「好睡組合」：雅雯的客人做完調理，順便評估床墊、枕頭、椅子；柜澔提供適合的傢俱，互相導客。",amb:["雅雯在店裡放 1 組柜澔的椅子或枕頭試用","每月一場「睡眠與坐姿」體驗日","做成「好睡空間」聯合品牌，進企業辦公室與飯店","以聯合成交件數計"]},
+ "p15|p16":{main:"內容",why:"拍攝和包租代管看起來只是買賣服務；但空房每多空一天都是損失，好照片和短影音能直接縮短空租期。",idea:"代管物件固定拍照片與看房短影音，用「空租天數」來算成效與收費。",amb:["挑 1 間空最久的房子重拍，比較前後詢問數","代管新物件一律走固定拍攝流程","按「縮短的空租天數」分潤，做成房東加值方案","以每月拍攝物件數計"]},
+ "p02|p16":{main:"通路",why:"智超擅長快速變現，包租代管手上有空著的店面；兩邊都在找「讓閒置的東西變成錢」。",idea:"空店面做短期快閃賣場，智超的商品清庫存、房東空租期也有收入。",amb:["找 1 間空店面辦 1 週快閃","固定的空店面快閃檔期","做成「空店面快閃」平台，串更多代管與品牌","以每月快閃檔數計"]},
+ "p03|p04":{main:"活動",why:"先知蜂永續文創和健身跑步看似無關；若先知蜂有蜂產品，跑者正需要天然補給與完賽禮。（待確認先知蜂的產品）",idea:"跑團的完賽禮與跑後補給，用先知蜂的永續蜂產品或文創品。",amb:["竟倫的下一場活動試用先知蜂的完賽禮","固定的跑團補給合作","共同推出跑者聯名商品","以活動人數 × 份數計"]},
+ "p01|p11":{main:"活動",why:"家潔有教會牧者與跨縣市商會網絡，策展人缺的是場地與觀眾；教會和商會都有空間，也有固定的人。",idea:"策展人把主題展或市集帶進教會與商會空間，家潔負責串場地與人脈。",amb:["家潔介紹 1 個教會或商會場地，辦 1 場小展","跨縣市巡迴","做成社區巡迴展品牌，招商贊助","以巡迴場次計"]}
+};
+/* Power Team：同一群客戶、不同時間點，彼此轉介 */
+const TEAMS=[
+ {id:"home",name:"安居團",cust:"買房、租房、搬新家的人，以及房東",moment:"從找房到住進去",tags:["空間","財會"],
+  stages:[["評估買或租","p13","資產規劃，判斷該買還是該租"],["出租與代管","p16","物件管理、招租"],["看房曝光","p15","照片與短影音，縮短空租期"],["佈置入住","p06","傢俱配置，帶工班與設計師"],["線上被找到","p07","房東與代管的網站、AI 搜尋曝光"]],
+  trig:[["「房子空著，租不出去」","包租代管＋拍攝"],["「剛買房，不知道怎麼佈置」","陳柜澔"],["「想把房子交給別人管」","包租代管"],["「手上有錢，不知道該不該買房」","文彬"]],
+  gaps:[["室內設計師","空間"],["搬家公司",""],["水電、清潔工班","空間"]],first:"每月一次「空屋健檢日」：代管帶 3 間空屋，拍攝、傢俱一起出方案。",amb:"做成「空屋到入住 30 天」套裝，按成交收費，再複製到其他分會。"},
+ {id:"corp",name:"企業身心團",cust:"30 人以上的企業老闆與人資",moment:"員工從招進來到留下來",tags:["帶人","溝通","健康","人資","餐飲"],
+  stages:[["主管卡點","p01","處理主管帶人卡點、合夥衝突"],["團隊溝通","p05","團隊溝通、主管帶人課程"],["身體照顧","p08","肩頸、偏頭痛、睡眠調理"],["吃得健康","p14","低鹽企業餐盒"],["動起來","p03","企業跑團、肌力訓練"]],
+  trig:[["「員工一直離職」","邱家潔＋周信廷"],["「大家都說肩頸痛、睡不好」","許雅雯"],["「想辦員工福利，但不想只發禮券」","整團的企業健康日"],["「午餐都吃得很亂」","便當"]],
+  gaps:[["人資顧問","人資"],["勞資顧問","人資"],["企業保險",""]],first:"合辦 1 場「企業健康日」，每人 20 分鐘，一次讓老闆看到五種服務。",amb:"包成年度「員工身心方案」，賣給 30 人以上企業，按人數計價。"},
+ {id:"launch",name:"品牌上架團",cust:"有商品、想打開通路的中小品牌",moment:"從做出商品到賣出去",tags:["通路","行銷","內容","活動"],
+  stages:[["商品拍攝","p15","商品照、短影音"],["線上被找到","p07","網站、SEO、AI 搜尋曝光"],["快閃試賣","p11","策展、主題市集"],["進百貨","p12","百貨通路上架"],["批發走量","p02","批發零售、快速變現"]],
+  trig:[["「東西做好了，但沒人知道」","拍攝＋Sam"],["「想先小量試賣看看」","策展人"],["「想進百貨」","林"],["「庫存太多，想變現」","陳智超"]],
+  gaps:[["包裝設計",""],["電商代營運","行銷"],["物流倉儲","通路"]],first:"挑 1 個會員商品（例如邱憲修的保健品）走完整條：拍攝、上網、快閃、談百貨。",amb:"成為 ISBM 會員商品的聯合上架平台，按銷售額分潤。"},
+ {id:"career",name:"換跑道團",cust:"想換工作、職場卡關的年輕人",moment:"從卡住到重新上路",tags:["職涯","培訓","溝通"],
+  stages:[["認識自己","p04","天賦探索、自我成長"],["釐清卡點","p05","職場卡關陪跑、人生畫布"],["學一技之長","p08","技能培訓"],["拿到工作","p02","提供工作機會"]],
+  trig:[["「不知道自己適合做什麼」","邱家正"],["「工作很卡，想換但不敢」","周信廷"],["「想學一個能馬上用的技能」","許雅雯"],["「想找工作」","陳智超"]],
+  gaps:[["政府職訓補助","顧問"],["履歷與面試教練","職涯"]],first:"合辦 1 場「換跑道一日營」：上午認識自己，下午直接面談職缺。",amb:"變成 ISBM 人才通道，企業付媒合費，跨分會招募。"},
+ {id:"legacy",name:"家族接班團",cust:"準備交棒的家族企業",moment:"從老闆想退到二代接得住",tags:["財會","帶人","溝通","顧問"],
+  stages:[["家人談得攏","p01","家族成員、合夥人之間的衝突"],["資產理清楚","p13","資產規劃與管理"],["二代帶得動人","p05","主管帶人、團隊溝通"],["找政府資源","p17","接班、轉型相關補助與計畫"]],
+  trig:[["「爸爸不放手、孩子不想接」","邱家潔"],["「資產很多，但沒整理過」","文彬"],["「二代接了，老員工不服」","周信廷"],["「轉型需要錢」","誠光"]],
+  gaps:[["律師",""],["會計師","財會"],["保險規劃","財會"]],first:"做 1 份「接班前健檢」：家族關係、資產、團隊三張表，一次訪談完成。",amb:"成為 ISBM 的招牌高單價方案，一個家族就是長期客戶。"},
+ {id:"community",name:"社區公益團",cust:"學校、教會、社區與想做公益的企業",moment:"從想做好事到有經費、有人來",tags:["活動","內容","顧問"],
+  stages:[["找場地與人","p01","教會牧者、商會跨縣市網絡"],["設計活動","p11","策展、主題市集"],["孩子動起來","p03","兒少公益運動"],["留下紀錄","p15","活動攝影、短影音"],["找到經費","p17","公益與運動相關計畫"]],
+  trig:[["「想辦活動，但沒場地」","邱家潔"],["「活動辦完沒人記得」","拍攝"],["「公益一直自己出錢」","誠光"]],
+  gaps:[["贊助企業","企業主"],["志工團體",""]],first:"在 1 間教會或社區辦 1 場兒少運動市集，完整拍攝，當作投標實績。",amb:"變成每年固定的社區巡迴品牌，有政府計畫與企業贊助。"}
+];
+function tagsOf(text){const out=[];for(const t in TAGS){if(TAGS[t].k.test(text||""))out.push(t)}return out}
+/* 新登錄者：從文字推出提供與需求 */
+function profile(e){
+ if(e.off&&e.wants)return e;
+ const off=tagsOf([e.ind,e.solve,e.share].join(" "));
+ if(e.role==="owner"&&!off.includes("企業主"))off.push("企業主");
+ if(e.role==="seeker"&&!off.includes("職涯"))off.push("職涯");
+ return Object.assign({},e,{off,wants:tagsOf(e.want)});
+}
+function need(a,b){const t=a.wants.filter(x=>b.off.includes(x));return{s:t.reduce((n,x)=>n+TAGS[x].w,0),t}}
+function pair(a,b){
+ const ab=need(a,b),ba=need(b,a);
+ const shared=a.wants.filter(x=>b.wants.includes(x));
+ const bonus=Math.min(2,shared.length);
+ const key=[a.id,b.id].sort().join("|");
+ const total=ab.s+ba.s+bonus,hidden=HIDDEN[key]||null;
+ return{a,b,ab,ba,shared,total,hidden,rank:hidden?Math.max(total,7):total,idea:hidden?hidden.idea:(IDEAS[key]||"")};
+}
+function level(s){return s>=7?"強":s>=4?"中":s>=2?"弱":""}
+function topFor(p,all,n){return all.filter(x=>x.id!==p.id).map(x=>pair(p,x)).filter(r=>r.total>=2||r.hidden).sort((x,y)=>y.rank-x.rank||(y.hidden?1:0)-(x.hidden?1:0)).slice(0,n||6)}
+
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let shared=[],local=null,db=null,uid=null,canWrite=null,owner=false,thr=4,mMode="dir",mForm=false,kf="all",selected=null,mode="all";
+try{local=JSON.parse(localStorage.getItem("isbm-me")||"null")}catch(e){}
+const clean=(d,id)=>({id,name:String(d.name||"").slice(0,20),co:String(d.co||"").slice(0,40),ind:String(d.ind||"").slice(0,30),solve:String(d.solve||"").slice(0,160),want:String(d.want||"").slice(0,120),share:String(d.share||"").slice(0,120),kind:KIND[d.kind]?d.kind:"walkin",role:String(d.role||"other"),src:"self"});
+function people(){const l=BASE.slice();shared.forEach(e=>{if(e.name)l.push(e)});if(local&&!shared.some(e=>e.id===local.id))l.push(local);return l.map(profile)}
+const myId=()=>local&&local.id;
+let ALL=people(),PAIRS=[];
+function recompute(){ALL=people();PAIRS=[];for(let i=0;i<ALL.length;i++)for(let j=i+1;j<ALL.length;j++){const r=pair(ALL[i],ALL[j]);if(r.total>=2||r.hidden)PAIRS.push(r)}
+ $("#cN").textContent=ALL.length;$("#sP").textContent=ALL.length;$("#sM").textContent=PAIRS.length;$("#sS").textContent=PAIRS.filter(r=>r.total>=7).length}
+/* ---------- 原版立體網絡 ---------- */
+const POS={p02:[-.76,-.38,.18],p01:[-.55,.52,.15],p05:[.21,.57,.12],p07:[.56,.38,-.12],p03:[.72,-.26,.16],p06:[-.88,.13,-.25],p10:[-.38,-.18,-.47],p11:[.02,.04,.52],p12:[.4,-.48,-.2],p13:[.79,.14,-.28],p14:[-.18,.74,-.2],p15:[.15,-.78,-.15],p16:[.65,.68,-.28],p17:[-.65,.7,-.3],p04:[-.32,.22,.42],p08:[.36,-.05,.4]};
+function posOf(id){if(POS[id])return POS[id];let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const i=h%97,y=1-(i/96)*2,r=Math.sqrt(1-y*y),t=Math.PI*(3-Math.sqrt(5))*i;return[Math.cos(t)*r*.9,y*.72,Math.sin(t)*r*.5]}
+const TYPECOL={"通路":"#8bd7d1","顧問":"#f3d58b","財會":"#f3d58b","空間":"#f3d58b","人資":"#f3d58b","培訓":"#c1a8f4","活動":"#c1a8f4","帶人":"#c1a8f4","溝通":"#c1a8f4","職涯":"#c1a8f4","內容":"#ee9eac","行銷":"#ee9eac"};
+function colOf(r){const t=r.ab.t.concat(r.ba.t,r.shared).filter(x=>x!=="企業主"&&x!=="人脈");for(const x of t)if(TYPECOL[x])return TYPECOL[x];return"#8ed69a"}
+const canvas=$("#network"),ctx=canvas.getContext("2d");
+let W=0,H=0,rotY=.15,rotX=-.12,drag=false,moved=0,lastX=0,lastY=0,points=[],connections=[],screenPeople={};
+const rand=(a,b)=>a+Math.random()*(b-a);
+function resize(){const r=canvas.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+function buildCloud(){points=[];connections=[];
+ [{n:280,rx:1.22,ry:.66,rz:.58,layer:0},{n:210,rx:.96,ry:.53,rz:.45,layer:1},{n:135,rx:.68,ry:.38,rz:.31,layer:2}].forEach(sh=>{const g=[];
+  for(let i=0;i<sh.n;i++){const y=1-(i/(sh.n-1))*2,rad=Math.sqrt(Math.max(0,1-y*y)),th=Math.PI*(3-Math.sqrt(5))*i,j=rand(-.025,.025);
+   const p={x:Math.cos(th)*rad*sh.rx*(1+j),y:y*sh.ry*(1+j),z:Math.sin(th)*rad*sh.rz*(1+j),layer:sh.layer,base:rand(.35,1)};g.push(p);points.push(p)}
+  const step=Math.max(1,Math.floor(sh.n/105));for(let i=0;i<g.length;i++)for(let k=1;k<=3;k++)connections.push([g[i],g[(i+k*step)%g.length],sh.layer])});
+ for(let i=0;i<92;i++)connections.push([points[Math.floor(rand(0,280))],points[280+Math.floor(rand(0,210))],3])}
+function project(p){const cy=Math.cos(rotY),sy=Math.sin(rotY),cx=Math.cos(rotX),sx=Math.sin(rotX);
+ const x=p.x*cy-p.z*sy,z=p.x*sy+p.z*cy,y=p.y*cx-z*sx,z2=p.y*sx+z*cx,scale=Math.min(W*.39,H*.70),d=3.2/(3.2-z2);
+ return{x:W*.5+x*scale*d,y:H*.54+y*scale*d,z:z2,depth:d}}
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`}
+function draw(){if(!W)return;ctx.clearRect(0,0,W,H);
+ const gx=W*.5,gy=H*.54,gr=Math.min(W,H)*.43,hz=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);
+ hz.addColorStop(0,"rgba(147,202,148,.105)");hz.addColorStop(.48,"rgba(71,133,82,.045)");hz.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=hz;ctx.fillRect(0,0,W,H);
+ const pr=new Map();points.forEach(p=>pr.set(p,project(p)));
+ connections.forEach(([a,b,l])=>{if(!(mode==="all"||(mode==="people"&&l===0)||(mode==="resources"&&(l===1||l===3))||(mode==="matches"&&l===2)))return;
+  const A=pr.get(a),B=pr.get(b),d=(A.z+B.z)/2;ctx.strokeStyle=`rgba(151,205,158,${(.035+Math.max(0,d+.4)*.065)*(l===3?.75:1)})`;ctx.lineWidth=.55+(d+.7)*.18;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke()});
+ points.map(p=>({p,s:pr.get(p)})).sort((a,b)=>a.s.z-b.s.z).forEach(({p,s})=>{if(!(mode==="all"||(mode==="people"&&p.layer===0)||(mode==="resources"&&p.layer===1)||(mode==="matches"&&p.layer===2)))return;
+  ctx.fillStyle=`rgba(${p.layer===2?"194,232,177":"170,218,176"},${(.18+Math.max(0,s.z+.55)*.37)*p.base})`;ctx.beginPath();ctx.arc(s.x,s.y,(p.layer===0?1.05:p.layer===1?1.3:1.6)*s.depth,0,Math.PI*2);ctx.fill()});
+ screenPeople={};ALL.forEach(p=>{const q=posOf(p.id);screenPeople[p.id]=project({x:q[0],y:q[1],z:q[2]})});
+ const rel=new Set();
+ if(mode!=="people"&&mode!=="resources")PAIRS.forEach(m=>{if(m.rank<thr)return;const A=screenPeople[m.a.id],B=screenPeople[m.b.id];
+  const active=selected===null||selected===m.a.id||selected===m.b.id;if(selected&&active){rel.add(m.a.id);rel.add(m.b.id)}
+  const col=m.hidden?"#fff5c8":colOf(m);ctx.save();if(m.hidden)ctx.setLineDash([5,5]);ctx.shadowBlur=active?18:2;ctx.shadowColor=col;ctx.strokeStyle=rgba(col,active?(m.total>=7?.85:.6):.08);ctx.lineWidth=active?(m.total>=7?1.8:1.2):.7;
+  ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.quadraticCurveTo((A.x+B.x)/2+(A.y-B.y)*.12,(A.y+B.y)/2-16,B.x,B.y);ctx.stroke();ctx.restore();
+  if(active){ctx.fillStyle=rgba(col,.9);ctx.beginPath();ctx.arc((A.x+B.x)/2,(A.y+B.y)/2-8,1.7,0,Math.PI*2);ctx.fill()}});
+ ALL.forEach(p=>{const s=screenPeople[p.id],isSel=selected===p.id,related=!isSel&&rel.has(p.id),me=p.id===myId();
+  const bright=selected===null||isSel||related,al=bright?1:.26,r=isSel?6.3:related?4.7:me?4.5:3.3;
+  const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,r*5);g.addColorStop(0,me?`rgba(255,240,190,${.9*al})`:`rgba(211,255,201,${.85*al})`);g.addColorStop(.22,me?`rgba(243,213,139,${.5*al})`:`rgba(146,221,157,${.5*al})`);g.addColorStop(1,"rgba(96,188,111,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,r*5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=isSel?"#fff5c8":me?"#f3d58b":related?"#c8f4c8":p.kind==="guest"?"#9fdcd6":p.kind==="walkin"?"#f0dca0":"#a8e2ad";ctx.beginPath();ctx.arc(s.x,s.y,r,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=`rgba(225,255,221,${.65*al})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(s.x,s.y,r+3,0,Math.PI*2);ctx.stroke();
+  if(isSel||related||me||W>900){ctx.font=`${isSel?12:10}px system-ui,"Noto Sans TC",sans-serif`;ctx.textAlign="center";ctx.fillStyle=`rgba(231,246,227,${bright?.94:.3})`;ctx.shadowColor="#7fc98a";ctx.shadowBlur=isSel?8:2;ctx.fillText(p.name,s.x,s.y-10-(isSel?5:0));ctx.shadowBlur=0}});
+ const c=ctx.createRadialGradient(W*.5,H*.54,0,W*.5,H*.54,Math.min(W,H)*.12);c.addColorStop(0,"rgba(220,246,197,.12)");c.addColorStop(.4,"rgba(129,198,139,.035)");c.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=c;ctx.fillRect(W*.36,H*.37,W*.28,H*.34)}
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function animate(t){if($("#v-network").classList.contains("on")){if(!drag&&!calm){rotY+=.00042;rotX+=Math.sin(t*.00012)*.000012}draw()}requestAnimationFrame(animate)}
+canvas.addEventListener("pointerdown",e=>{drag=true;moved=0;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener("pointermove",e=>{if(!drag)return;moved+=Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY);rotY+=(e.clientX-lastX)*.006;rotX+=(e.clientY-lastY)*.004;lastX=e.clientX;lastY=e.clientY});
+canvas.addEventListener("pointerup",e=>{drag=false;if(moved>8)return;const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let hit=null,dist=24;
+ for(const id in screenPeople){const p=screenPeople[id],d=Math.hypot(p.x-x,p.y-y);if(d<dist){dist=d;hit=id}}
+ if(hit)showPerson(hit);else{selected=null;closeD()}});
+document.querySelectorAll("[data-layer]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-layer]").forEach(x=>x.classList.toggle("active",x===b));mode=b.dataset.layer});
+$("#th").oninput=e=>{thr=+e.target.value;$("#thV").textContent=thr};
+addEventListener("resize",resize);
+/* ---------- 媒合簡報：分頁切換（風險／對策／野心／規劃），不往下捲 ---------- */
+const RC={"高":"#f08a9a","中":"#f3d58b","低":"#8ed69a"},bc=v=>v>=4?"#f08a9a":v>=3?"#f3d58b":"#8ed69a";
+const chips=(arr,hit)=>arr.length?arr.map(t=>`<span class="chip ${hit&&hit.includes(t)?"hit":""}">${esc(t)}</span>`).join(""):'<span class="foot">（未辨識出關鍵字）</span>';
+function riskPane(x){const L=157*x.score/100;
+ return `<div class="rhead" style="--rc:${RC[x.risk]}"><div class="rmeter"><svg viewBox="0 0 120 70"><path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="#13261a" stroke-width="10" stroke-linecap="round"/><path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="${RC[x.risk]}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)} 160"/></svg><b>${x.risk}</b><span>風險指數 ${x.score}／100</span></div>
+ <div>${x.dims.map(d=>`<div class="rb"><span>${d[0]}</span><i><em style="width:${d[1]*20}%;background:${bc(d[1])}"></em></i><small>${esc(d[2])}</small></div>`).join("")}</div></div>`}
+const PANES=[["risk","風險"],["fix","對策與停損"],["amb","野心路線"],["plan","基本規劃"]];
+function pane(x,k){
+ if(k==="risk")return riskPane(x);
+ if(k==="fix")return `<div class="fixes">${x.fixes.map(f=>`<div><b>先處理：${esc(f[0])}</b>${esc(f[1])}</div>`).join("")}</div><div class="stop"><b>停損點</b>${esc(x.stop)}</div>`;
+ if(k==="amb")return `<div class="ladder"><div><b>STEP 1 試水溫</b>${esc(x.amb[0])}</div><div><b>STEP 2 固定合作</b>${esc(x.amb[1])}</div><div><b>STEP 3 野心版</b>${esc(x.amb[2])}<p class="amb">規模想像：${esc(x.amb[3])}</p></div></div>`;
+ return `<div class="xg"><div><b>媒合投入資源</b>${esc(x.res)}</div><div><b>預期多久可以有效</b>${esc(x.time)}</div><div><b>可能商業模式</b>${esc(x.model)}</div><div><b>商機規模初判</b>${esc(x.scale)}</div></div>`}
+let curPane="risk";
+function briefHTML(r,closeBtn){const x=brief(r);
+ return `<div class="bmain" data-a="${esc(r.a.id)}" data-b="${esc(r.b.id)}"><div class="bt"><div><div class="tag">MATCH BRIEF · ${scoreLabel(r)}</div><h3>${esc(r.a.name)} × ${esc(r.b.name)}${r.b.src==="list"?"（待確認）":""}</h3><div class="sub">${esc(r.a.ind)} ↔ ${esc(r.b.ind)}</div></div>${closeBtn||`<span class="rk ${x.risk}">風險：${x.risk}</span>`}</div>
+ ${x.hid?`<div class="hid"><b>✦ 為什麼難想到：</b>${esc(x.hid)}</div>`:""}<div class="idea2">媒合構想：${esc(x.idea)}</div>
+ <div class="btabs" role="tablist" style="--rc:${RC[x.risk]}">${PANES.map(([k,n])=>`<button role="tab" data-pane="${k}" class="${k==="risk"?"rk-t":""}" aria-selected="${k===curPane}">${k==="risk"?"風險 "+x.risk:n}</button>`).join("")}</div>
+ <div class="bpane">${pane(x,curPane)}</div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pane]");if(!b)return;const m=b.closest(".bmain");curPane=b.dataset.pane;
+ const A=ALL.find(x=>x.id===m.dataset.a),B=ALL.find(x=>x.id===m.dataset.b);if(!A||!B)return;
+ m.querySelectorAll("[data-pane]").forEach(x=>x.setAttribute("aria-selected",x===b));m.querySelector(".bpane").innerHTML=pane(brief(pair(A,B)),curPane)});
+/* ---------- 詳細面板（立體網絡、加入媒合用） ---------- */
+let lastF=null;
+function openD(html){lastF=document.activeElement;$("#dc").innerHTML=html;$("#detail").classList.add("show");$("#dx").focus()}
+function closeD(){$("#detail").classList.remove("show");selected=null;if(lastF&&lastF.focus&&lastF!==document.body)lastF.focus()}
+$("#dx").onclick=closeD;addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#detail").classList.contains("show"))closeD()});
+const mRow=r=>{const x=brief(r);return `<button class="mrow" data-a="${esc(r.a.id)}" data-b="${esc(r.b.id)}"><div class="s">${r.hidden?"✦":r.total}<small>${r.hidden?"非直觀":level(r.total)}</small></div><div><b>${esc(r.b.name)}</b> <span class="foot">${esc(r.b.ind)}</span><p>${esc(x.idea)}</p></div><span class="rk ${x.risk}">${x.risk}</span></button>`};
+function showPerson(id){const p=ALL.find(x=>x.id===id);if(!p)return;selected=id;const top=topFor(p,ALL,6);
+ openD(`<div class="tag">SELECTED NODE · ${esc(KIND[p.kind])}</div><h3>${esc(p.name)}</h3><div class="profession">${esc([p.co,p.ind].filter(Boolean).join("｜"))}${p.src==="list"?"｜活動名單，需求為推測":""}</div><div class="dl"></div>
+ <div class="kv"><b>最想認識</b>${esc(p.want||"—")}</div><div class="kv"><b>可分享資源</b>${esc(p.share||"—")}</div>
+ <div class="dl"></div><div class="tag">POTENTIAL CONNECTIONS · ${top.length}</div><div class="mrows" style="margin-top:6px">${top.map(mRow).join("")||'<p class="foot">目前尚未建立 2 分以上的媒合。</p>'}</div>
+ <a class="dbtn" href="#matrix-${esc(p.id)}" style="text-decoration:none;display:inline-block">在矩陣看完整說明 →</a>`)}
+function showPair(a,b){const A=ALL.find(x=>x.id===a),B=ALL.find(x=>x.id===b);if(!A||!B)return;selected=a;openD(briefHTML(pair(A,B),""))}
+document.addEventListener("click",e=>{let b;
+ if(b=e.target.closest(".mrow")){showPair(b.dataset.a,b.dataset.b);return}
+ if(b=e.target.closest(".pc")){showPerson(b.dataset.id);return}
+ if(b=e.target.closest(".stn[data-p]")){showPerson(b.dataset.p);return}
+ if(b=e.target.closest("td.c[data-a]")){pickPair(b.dataset.a,b.dataset.b);return}
+ if(b=e.target.closest("[data-pid]")){pickPerson(b.dataset.pid);return}
+ if(b=e.target.closest(".pi")){pickPerson(mxPerson,b.dataset.b);return}});
+/* ---------- 矩陣：點選後縮成迷你圖，右側展開 ---------- */
+let mxSel=null,mxPerson=null;
+function drawMatrix(){let all=ALL;if(mForm)all=all.filter(p=>p.src!=="list");const me=myId();
+ let h='<table><thead><tr><th>想找 ↓　提供 →</th>'+all.map(p=>`<th class="v ${p.id===me?"me":""}" data-pid="${esc(p.id)}" title="看 ${esc(p.name)} 的全部媒合">${esc(p.name)}</th>`).join("")+"</tr></thead><tbody>";
+ all.forEach(a=>{h+=`<tr class="${a.id===me?"me":""}"><td class="nm" data-pid="${esc(a.id)}"><span class="kdot k-${esc(a.kind)}"></span> ${esc(a.name)}</td>`;
+  all.forEach(b=>{if(a.id===b.id){h+='<td class="self"></td>';return}
+   const v=mMode==="dir"?need(a,b).s:pair(a,b).total,t=Math.min(1,v/(mMode==="dir"?6:10));
+   if(!v&&HIDDEN[[a.id,b.id].sort().join("|")]){h+=`<td class="c hidc" data-a="${esc(a.id)}" data-b="${esc(b.id)}" title="非直觀媒合">✦</td>`;return}
+   h+=v?`<td class="c" data-a="${esc(a.id)}" data-b="${esc(b.id)}" style="background:rgba(142,214,154,${(.1+.75*t).toFixed(2)});color:${t>.5?"#0c2014":"#dff3dc"};box-shadow:${t>.7?"0 0 14px #8ed69a88":"none"}">${v}</td>`:'<td class="z">·</td>'});h+="</tr>"});
+ $("#mx").innerHTML=h+"</tbody></table>";markMatrix()}
+const closeBtn='<button class="ghost" id="mxClose">× 回到矩陣</button>';
+function openSplit(){$("#mxs").classList.add("split");$("#mxGrow").hidden=false;$("#mHint").hidden=true}
+function closeSplit(){mxSel=null;mxPerson=null;$("#mxs").classList.remove("split");$("#mxGrow").hidden=true;$("#mHint").hidden=false;markMatrix();if(location.hash!=="#matrix")history.replaceState(null,"","#matrix")}
+function pickPair(a,b){const A=ALL.find(x=>x.id===a),B=ALL.find(x=>x.id===b);if(!A||!B)return;mxSel=[a,b];mxPerson=null;openSplit();
+ $("#mxBrief").innerHTML=`<div class="bwrap single">${briefHTML(pair(A,B),closeBtn)}</div>`;markMatrix()}
+function pickPerson(id,focusB){const p=ALL.find(x=>x.id===id);if(!p)return;const top=topFor(p,ALL,8);mxPerson=id;openSplit();
+ const cur=top.find(r=>r.b.id===focusB)||top[0];mxSel=cur?[id,cur.b.id]:null;
+ if(location.hash!=="#matrix-"+id)history.replaceState(null,"","#matrix-"+id);
+ $("#mxBrief").innerHTML=`<div class="bwrap"><div class="plist"><h3>${esc(p.name)}</h3><div class="sub">${esc(p.ind)}｜${top.length} 位媒合對象</div>${top.map(r=>{const x=brief(r);return `<button class="pi" data-b="${esc(r.b.id)}" ${cur&&r.b.id===cur.b.id?"aria-current":""}><span>${esc(r.b.name)}<small>${scoreLabel(r)}</small></span><span class="rk ${x.risk}">${x.risk}</span></button>`}).join("")||'<p class="foot">沒有 2 分以上的媒合</p>'}</div>
+ ${cur?briefHTML(cur,closeBtn):`<div class="bmain"><div class="bt"><h3>${esc(p.name)}</h3>${closeBtn}</div><p class="foot">目前沒有 2 分以上的媒合，可補充「最想認識的人」。</p></div>`}</div>`;markMatrix()}
+function markMatrix(){document.querySelectorAll("#mx td.c.on").forEach(t=>t.classList.remove("on"));if(!mxSel)return;
+ const c=document.querySelector(`#mx td.c[data-a="${CSS.escape(mxSel[0])}"][data-b="${CSS.escape(mxSel[1])}"]`);if(c)c.classList.add("on")}
+document.addEventListener("click",e=>{if(e.target.closest("#mxClose")||e.target.closest("#mxGrow"))closeSplit()});
+$("#mDir").onclick=()=>{mMode="dir";$("#mDir").classList.add("active");$("#mBoth").classList.remove("active");drawMatrix()};
+$("#mBoth").onclick=()=>{mMode="both";$("#mBoth").classList.add("active");$("#mDir").classList.remove("active");drawMatrix()};
+$("#mForm").onchange=e=>{mForm=e.target.checked;drawMatrix()};
+/* ---------- 加入媒合：一次一題 ---------- */
+let step=0;const NS=5;
+$("#dots").innerHTML=Array.from({length:NS},()=>"<i></i>").join("");
+function showStep(){document.querySelectorAll(".q").forEach(q=>q.classList.toggle("on",+q.dataset.s===step));
+ document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on",i<=step));
+ $("#sPrev").style.visibility=step?"visible":"hidden";$("#sNext").textContent=step===NS-1?"送出，算出我的媒合":"下一題 ›";$("#sErr").textContent="";
+ const f=document.querySelector(`.q[data-s="${step}"] input:not([type=radio]):not([type=checkbox]),.q[data-s="${step}"] textarea`);if(f&&step)setTimeout(()=>f.focus(),50)}
+function stepOk(){const q=document.querySelector(`.q[data-s="${step}"]`);
+ if(step===0&&!q.querySelector("input:checked")){$("#sErr").textContent="請選一個身分";return false}
+ for(const el of q.querySelectorAll("[data-req]"))if(!el.value.trim()){$("#sErr").textContent="這一題要填喔";el.focus();return false}return true}
+$("#sNext").onclick=()=>{if(!stepOk())return;if(step<NS-1){step++;showStep()}else submitForm()};
+$("#sPrev").onclick=()=>{if(step>0){step--;showStep()}};
+document.querySelectorAll('.q input[type=radio]').forEach(r=>r.addEventListener("change",()=>{setTimeout(()=>{step=1;showStep()},180)}));
+$("#fm").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();$("#sNext").click()}});
+$("#fm").addEventListener("submit",e=>e.preventDefault());
+document.querySelectorAll(".read").forEach(r=>{const t=document.querySelector(`[name=${r.dataset.for}]`);t.addEventListener("input",()=>{const g=tagsOf(t.value);r.innerHTML=g.length?(r.dataset.for==="want"?"系統讀到你想找：":"系統讀到你能提供：")+g.map(x=>`<span class="chip">${esc(x)}</span>`).join(""):""})});
+function setTab(t){document.querySelectorAll(".tabs [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$("#t-mine").hidden=t!=="mine";$("#t-dir").hidden=t!=="dir";if(t==="dir")drawList()}
+document.querySelectorAll(".tabs [data-t]").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+let pg=0;
+function drawList(){const q=$("#q").value.trim().toLowerCase(),per=innerWidth<=800?8:12;
+ const show=ALL.filter(p=>(kf==="all"||p.kind===kf)&&(!q||[p.name,p.co,p.ind,p.solve,p.want,p.share].join(" ").toLowerCase().includes(q)));
+ const pages=Math.max(1,Math.ceil(show.length/per));pg=Math.min(pg,pages-1);
+ $("#cards").innerHTML=show.slice(pg*per,pg*per+per).map(p=>`<button class="pc" data-id="${esc(p.id)}"><h4><span class="kdot k-${esc(p.kind)}"></span>${esc(p.name)}</h4><div class="co">${esc([p.co,p.ind].filter(Boolean).join("｜"))}</div><p>想認識：${esc(p.want||"—")}</p></button>`).join("")||'<div class="empty">沒有符合的人</div>';
+ $("#pgT").textContent=`${pg+1}／${pages}`;$("#pgP").disabled=pg===0;$("#pgN").disabled=pg>=pages-1;$("#dirN").textContent=ALL.length}
+$("#q").oninput=()=>{pg=0;drawList()};$("#pgP").onclick=()=>{pg--;drawList()};$("#pgN").onclick=()=>{pg++;drawList()};
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{kf=b.dataset.k;pg=0;document.querySelectorAll("[data-k]").forEach(x=>x.classList.toggle("active",x===b));drawList()});
+function showMine(entry,msg){const p=ALL.find(x=>x.id===entry.id)||profile(entry),top=topFor(p,ALL,6);setTab("mine");
+ $("#t-mine").innerHTML=`<div class="bt"><div><div class="tag">YOUR NODE · ${esc(KIND[p.kind])}</div><h3 style="font-size:18px;margin:2px 0">${esc(p.name)} 已進入網絡</h3></div><span class="foot" style="max-width:50%;text-align:right">${esc(msg)}</span></div>
+ ${teamFit(p)}<div class="mrows" style="margin-top:10px">${top.length?top.map(mRow).join(""):'<p class="note">還沒有 2 分以上的媒合。把「想認識的人」寫得更具體，例如「室內設計師」「30 人以上企業老闆」。</p>'}</div>
+ <div style="margin-top:auto;padding-top:8px"><button class="dbtn" id="cp">複製資料給 ISBM 窗口</button><a class="dbtn" href="#matrix-${esc(p.id)}" style="text-decoration:none;display:inline-block">在矩陣看完整說明</a><a class="dbtn" href="#network" style="text-decoration:none;display:inline-block">在立體網絡看我</a>${db&&p.id===uid?'<button class="dbtn" id="rm">撤下我的資料</button>':""}</div>`;
+ const cp=$("#cp");cp.onclick=async()=>{const t=`【ISBM 登錄】${p.name}｜${p.co}｜${p.ind}\n身分：${KIND[p.kind]}\n能解決：${p.solve}\n想認識：${p.want}\n可分享：${p.share}`;try{await navigator.clipboard.writeText(t);cp.textContent="已複製"}catch(e){cp.textContent="無法複製，請截圖"}};
+ const rm=$("#rm");if(rm)rm.onclick=async()=>{try{await db.collection("entries").doc(uid).delete();local=null;try{localStorage.removeItem("isbm-me")}catch(e){}$("#t-mine").innerHTML='<div class="empty"><i></i>已撤下。</div>';renderAll()}catch(e){rm.textContent="撤下失敗"}}}
+async function submitForm(){const f=new FormData($("#fm")),d={};["name","co","ind","solve","want","share","kind","role"].forEach(k=>d[k]=String(f.get(k)||"").trim());
+ const proxy=owner&&f.get("proxy");let msg="",entry;
+ if(db&&uid&&canWrite!==false){try{const ref=proxy?db.collection("entries").doc():db.collection("entries").doc(uid);d.ts=Date.now();await ref.set(d);entry=clean(d,ref.id);
+   msg=proxy?"已代為登錄，大家都看得到。":"已公開到網絡。";if(!proxy){local=entry;try{localStorage.setItem("isbm-me",JSON.stringify(entry))}catch(x){}}}catch(err){canWrite=false}}
+ if(!entry){entry=clean(d,"me");local=entry;try{localStorage.setItem("isbm-me",JSON.stringify(entry))}catch(x){}msg="已在此瀏覽器算好；要公開請複製給 ISBM 窗口代登。"}
+ renderAll();showMine(entry,msg);if(proxy){$("#fm").reset();step=0;showStep()}}
+showStep();
+
+const scoreLabel=r=>r.hidden?"✦ 非直觀媒合":`${r.total} 分・${level(r.total)||"無"}`;
+/* ---------- Power Team ---------- */
+let tGroup="team",tSel="home",tPane="journey";
+const TP=[["journey","客戶旅程"],["trig","轉介暗號"],["gaps","缺口與邀請"],["go","第一步與野心"]];
+const byId=id=>ALL.find(x=>x.id===id);
+function teamFit(p){const fits=TEAMS.map(t=>{const g=t.gaps.filter(x=>x[1]&&p.off.includes(x[1])).map(x=>x[0]);const s=p.off.filter(x=>t.tags.includes(x)).length+g.length*2;return{t,g,s}}).filter(x=>x.s>0&&!x.t.stages.some(st=>st[1]===p.id)).sort((a,b)=>b.s-a.s).slice(0,2);
+ return fits.length?`<div class="fitteam">你也適合加入 Power Team：${fits.map(f=>`<a href="#team-${f.t.id}">${esc(f.t.name)}</a>${f.g.length?`（可補缺口：${esc(f.g.join("、"))}）`:""}`).join("、")}</div>`:""}
+function drawTeam(id){if(id){if(HIDDEN[id.replace("-","|")]){tGroup="hid";tSel=id.replace("-","|")}else if(TEAMS.some(t=>t.id===id)){tGroup="team";tSel=id}}
+ document.querySelectorAll(".seg [data-g]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===tGroup));
+ if(tGroup==="team"){if(!TEAMS.some(t=>t.id===tSel))tSel=TEAMS[0].id;
+  $("#tItems").innerHTML=TEAMS.map(t=>`<button class="ti" data-tid="${t.id}" ${t.id===tSel?"aria-current":""}>${esc(t.name)}<small>${esc(t.cust)}</small></button>`).join("");teamPanel()}
+ else{const keys=Object.keys(HIDDEN).filter(k=>k.split("|").every(i=>byId(i)));if(!keys.includes(tSel))tSel=keys[0];
+  $("#tItems").innerHTML=keys.map(k=>{const[a,b]=k.split("|");return `<button class="ti" data-tid="${k}" ${k===tSel?"aria-current":""}>✦ ${esc(byId(a).name)} × ${esc(byId(b).name)}<small>${esc(HIDDEN[k].idea.split("：")[0])}</small></button>`}).join("");
+  const[a,b]=tSel.split("|");$("#tPanel").innerHTML=`<div class="bwrap single">${briefHTML(pair(byId(a),byId(b)),"")}</div>`}}
+function teamPanel(){const t=TEAMS.find(x=>x.id===tSel);
+ $("#tPanel").innerHTML=`<div class="thead"><div class="tag">POWER TEAM · ${t.stages.length} 人＋${t.gaps.length} 個缺口</div><h3>${esc(t.name)}</h3><div class="cust">共同客戶：<b>${esc(t.cust)}</b>｜服務時段：${esc(t.moment)}</div></div>
+ <div class="btabs" role="tablist">${TP.map(([k,n])=>`<button role="tab" data-tp="${k}" aria-selected="${k===tPane}">${n}</button>`).join("")}</div><div class="bpane" id="tBody"></div>`;teamBody(t)}
+function teamBody(t){let h="";
+ if(tPane==="journey")h=`<div class="journey" style="grid-template-columns:repeat(${t.stages.length},minmax(0,1fr))"><span class="runner" aria-hidden="true"></span>${t.stages.map(s=>{const p=byId(s[1]);return p?`<button class="stn" data-p="${esc(p.id)}"><span class="st">${esc(s[0])}</span><b>${esc(p.name)}</b><p>${esc(s[2])}</p></button>`:""}).join("")}</div><p class="note">客戶從左走到右，每一站都有一位成員接住；點成員看他的資料與媒合。</p>`;
+ if(tPane==="trig")h=`<p class="note" style="margin:0 0 10px">每位成員都記住這幾句話。聽到客戶這樣說，就轉介給對的人。</p>`+t.trig.map(x=>`<div class="trow"><span class="say">聽到客戶說${esc(x[0])}</span><i>→</i><b>${esc(x[1])}</b></div>`).join("");
+ if(tPane==="gaps"){const mem=new Set(t.stages.map(s=>s[1]));
+  h=`<div class="gaps">${t.gaps.map(g=>{const c=g[1]?ALL.filter(p=>!mem.has(p.id)&&p.off.includes(g[1])).slice(0,3):[];return `<div class="gap"><b>缺：${esc(g[0])}</b><p>${c.length?"網絡裡可能補位："+c.map(p=>esc(p.name)).join("、"):"網絡裡還沒有，下次活動優先邀請。"}</p></div>`}).join("")}</div>
+  <p class="note" style="margin-top:12px">缺口就是下一次的邀請名單。被邀請的人可以直接到「加入媒合」登錄，系統會告訴他適合哪一團。</p>`}
+ if(tPane==="go"){const ids=t.stages.map(s=>s[1]).filter(byId),inner=[];for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const r=pair(byId(ids[i]),byId(ids[j]));if(r.rank>=4)inner.push(r)}inner.sort((a,b)=>b.rank-a.rank);
+  h=`<div class="big2"><div><b>第一個共同行動</b>${esc(t.first)}</div><div><b>野心版</b>${esc(t.amb)}</div></div><div class="sh" style="font-size:10px;letter-spacing:1.6px;color:var(--lime);font-weight:800;margin:14px 0 6px">團內最強的兩條線</div><div class="mrows">${inner.slice(0,2).map(mRow).join("")||'<p class="foot">團內成員之間還沒有強連結，靠共同客戶串起來。</p>'}</div>`}
+ $("#tBody").innerHTML=h}
+document.addEventListener("click",e=>{let b;
+ if(b=e.target.closest(".seg [data-g]")){tGroup=b.dataset.g;tSel=null;drawTeam();return}
+ if(b=e.target.closest("[data-tid]")){tSel=b.dataset.tid;history.replaceState(null,"","#team-"+tSel.replace("|","-"));drawTeam();return}
+ if(b=e.target.closest("[data-tp]")){tPane=b.dataset.tp;document.querySelectorAll("[data-tp]").forEach(x=>x.setAttribute("aria-selected",x===b));teamBody(TEAMS.find(x=>x.id===tSel))}});
+/* ---------- 分頁 ---------- */
+function route(){let v=(location.hash||"#network").slice(1),pid=null;
+ const m=v.match(/^(?:matrix|explain)-(.+)$/);if(m){pid=m[1];v="matrix"}if(v==="list"||v==="explain")v=v==="list"?"join":"matrix";
+ let tid=null;const tm=v.match(/^team-(.+)$/);if(tm){tid=tm[1];v="team"}const ok=["network","join","matrix","team"].includes(v)?v:"network";
+ document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+ok));
+ document.querySelectorAll(".nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.v===ok));
+ if(ok!=="network")$("#detail").classList.remove("show");
+ if(ok==="network"){resize();if(!points.length)buildCloud();draw()}
+ if(ok==="matrix"){drawMatrix();if(pid)pickPerson(pid)}if(ok==="join")drawList();if(ok==="team")drawTeam(tid)}
+addEventListener("hashchange",route);
+function renderAll(){recompute();drawMatrix();drawList();if(mxPerson)pickPerson(mxPerson,mxSel&&mxSel[1])}
+
+recompute();buildCloud();route();resize();requestAnimationFrame(animate);
+if(local)showMine(local,"上次登錄的資料（此瀏覽器）");
+/* ---------- 共享名錄 ---------- */
+const st=$("#st");
+(async()=>{if(!window.claude||!window.claude.use){st.textContent="本機模式・媒合可用，登錄只存在此瀏覽器";return}
+ db=await window.claude.use("db");const u=await window.claude.use("user");
+ if(u){try{uid=await u.id()}catch(e){}try{canWrite=await u.can("data.write")}catch(e){}try{owner=!!(await u.isOwner())}catch(e){}}
+ if(owner)$("#proxyRow").hidden=false;
+ if(!db){st.textContent="未登入・媒合可用，登錄只存在此瀏覽器";return}
+ if(canWrite===false)$("#pubNote").textContent="你目前只有瀏覽權限：送出後會在本機算好媒合，再複製資料給 ISBM 窗口代為登錄。";
+ const t=setTimeout(()=>{st.textContent="共享名錄暫時連不上，先顯示內建名單"},10000);
+ db.collection("entries").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(t);shared=s.docs.filter(d=>d.exists).map(d=>clean(d.data()||{},d.id));
+  renderAll();st.textContent=`已連線・共 ${ALL.length} 人（新登錄 ${shared.length}）`},()=>{clearTimeout(t);st.textContent="共享名錄無法讀取，先顯示內建名單"})})();
+}
+</script>
+</body>
+</html>
